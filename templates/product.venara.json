@@ -2,6 +2,9 @@
   "sections": {
     "main": {
       "type": "produto-principal",
+      "settings": {
+        "proporcao_galeria": "livre"
+      },
       "blocks": {
         "etiquetas": { "type": "etiquetas", "settings": { "etiqueta_1": "Liquidación" } },
         "title": { "type": "title" },

@@ -19,7 +19,8 @@
   - mostrar_selo (bool): mostra o circulo de % de desconto,
     calculado a partir do compare_at_price REAL do produto.
   - texto_tag (string): etiqueta opcional no canto superior.
-  - proporcao: '4-5' (padrao), '1-1' ou 'livre'.
+  - proporcao: 'livre' (padrao, proporcao original sem corte),
+    '4-5' ou '1-1' (caixa fixa, mas com contain: tambem sem corte).
 
   OBSERVACOES:
   - Mantem o id "ProductMedia-{{ section_id }}" e o atributo
@@ -32,11 +33,14 @@
 {%- endcomment -%}
 {%- liquid
   assign midias = produto.media
-  assign prop = proporcao | default: '4-5'
+  assign prop = proporcao | default: 'livre'
   assign classe_prop = ''
-  if prop == 'livre'
-    assign classe_prop = 'pv-galeria__slide--livre'
-  endif
+  case prop
+    when '4-5'
+      assign classe_prop = 'pv-galeria__slide--4-5'
+    when '1-1'
+      assign classe_prop = 'pv-galeria__slide--1-1'
+  endcase
 
   assign variante_atual = produto.selected_or_first_available_variant
   assign midia_ativa_id = variante_atual.featured_media.id | default: produto.featured_media.id

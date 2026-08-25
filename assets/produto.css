@@ -173,17 +173,41 @@
 }
 .pv-galeria__slide { display: none; }
 .pv-galeria__slide.is-ativo { display: block; }
+/* PADRAO: imagem inteira, na proporcao original do arquivo.
+   Sem aspect-ratio e sem object-fit, o navegador usa a razao natural da
+   imagem (width: 100% + height: auto), entao nada e cortado — em desktop,
+   tablet e mobile igualmente, porque a regra nao depende de breakpoint. */
 .pv-galeria__slide > img,
 .pv-galeria__slide > iframe,
 .pv-galeria__slide > video,
 .pv-galeria__slide model-viewer {
   display: block;
   width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Placeholder do Shopify (enquanto nao ha imagem cadastrada): nao e arte
+   real, entao recebe uma proporcao definida so para o layout do hero nao
+   colapsar antes do primeiro upload. */
+.pv-galeria__slide > svg {
+  display: block;
+  width: 100%;
   height: auto;
   aspect-ratio: 4 / 5;
-  object-fit: cover;
 }
-.pv-galeria__slide--livre > img { aspect-ratio: auto; object-fit: contain; }
+
+/* Proporcao fixa OPCIONAL, escolhida no editor. Usa contain, nunca cover:
+   a imagem cabe inteira dentro da caixa e sobra respiro nas laterais ou no
+   topo — em nenhuma das opcoes a arte e cortada. */
+.pv-galeria__slide--4-5 > img,
+.pv-galeria__slide--1-1 > img {
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+}
+.pv-galeria__slide--4-5 > img { aspect-ratio: 4 / 5; }
+.pv-galeria__slide--1-1 > img { aspect-ratio: 1 / 1; }
 
 .pv-galeria__selo {
   position: absolute;

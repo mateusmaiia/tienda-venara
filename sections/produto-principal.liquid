@@ -462,11 +462,12 @@
       "id": "proporcao_galeria",
       "label": "Proporção da imagem principal",
       "options": [
-        { "value": "4-5", "label": "Vertical 4:5 (recomendado)" },
-        { "value": "1-1", "label": "Quadrada 1:1" },
-        { "value": "livre", "label": "Original da imagem" }
+        { "value": "livre", "label": "Original da imagem (sem corte)" },
+        { "value": "4-5", "label": "Vertical 4:5" },
+        { "value": "1-1", "label": "Quadrada 1:1" }
       ],
-      "default": "4-5"
+      "default": "livre",
+      "info": "Nenhuma das opções corta a imagem. As proporções fixas apenas reservam a caixa e encaixam a arte inteira dentro dela."
     },
     { "type": "checkbox", "id": "mostrar_selo_desconto", "default": true, "label": "Mostrar selo de % de desconto", "info": "Calculado do preço comparativo real do produto. Some sozinho se não houver promoção." },
     { "type": "text", "id": "etiqueta_galeria", "label": "Etiqueta sobre a imagem", "info": "Ex.: Envío gratis. Deixe vazio para ocultar." },
