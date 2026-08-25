@@ -178,7 +178,7 @@
       "block_order": ["s1", "s2", "s3"],
       "settings": {
         "titulo": "Seguro para toda la familia",
-        "colunas": 1,
+        "colunas": "1",
         "alinhamento": "centro",
         "esquema": "light",
         "espacamento": "m"
@@ -196,7 +196,7 @@
       "block_order": ["b1", "b2", "b3", "b4"],
       "settings": {
         "titulo": "Por qué vale la pena",
-        "colunas": 2,
+        "colunas": "2",
         "alinhamento": "centro",
         "esquema": "contrast",
         "espacamento": "m"

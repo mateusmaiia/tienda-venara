@@ -34,7 +34,7 @@
     {%- endif -%}
 
     {%- if section.blocks.size > 0 -%}
-      <div class="pv-recursos {% if section.settings.colunas == 2 %}pv-recursos--2col{% endif %}">
+      <div class="pv-recursos {% if section.settings.colunas == '2' %}pv-recursos--2col{% endif %}">
         {%- for block in section.blocks -%}
           <article class="pv-recurso" {{ block.shopify_attributes }}>
             <figure class="pv-recurso__media">
@@ -76,7 +76,10 @@
       "type": "select", "id": "alinhamento", "label": "Alinhamento do cabeçalho", "default": "centro",
       "options": [{ "value": "esq", "label": "À esquerda" }, { "value": "centro", "label": "Centralizado" }]
     },
-    { "type": "range", "id": "colunas", "min": 1, "max": 2, "step": 1, "default": 1, "label": "Colunas no desktop" },
+    {
+      "type": "select", "id": "colunas", "label": "Colunas no desktop", "default": "1",
+      "options": [{ "value": "1", "label": "1 coluna" }, { "value": "2", "label": "2 colunas" }]
+    },
     { "type": "header", "content": "Aparência" },
     {
       "type": "select", "id": "esquema", "label": "Fundo", "default": "light",
