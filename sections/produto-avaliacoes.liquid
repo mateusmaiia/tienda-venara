@@ -1,0 +1,204 @@
+{%- comment -%}
+  ============================================================
+  PRODUTO · AVALIACOES — prova social de clientes
+  ============================================================
+
+  O QUE FAZ:
+  Area de avaliacoes com tres modos, escolhidos no setting 'modo':
+  - 'app'    : reserva o espaco para o bloco de um app de reviews
+               (Judge.me, Loox, Okendo, Shopify Product Reviews),
+               inserido como block @app pelo editor.
+  - 'manual' : voce cadastra as opinioes uma a uma em blocks.
+  - 'oculto' : a section nao aparece.
+
+  ONDE E USADA:
+  templates/product.venara.json, depois da garantia.
+
+  IMPORTANTE — NADA E INVENTADO:
+  A nota media, o total de avaliacoes e as barras de distribuicao
+  so aparecem se voce preencher os campos. Vem tudo VAZIO de
+  fabrica. Se nenhum depoimento real for cadastrado, a section
+  mostra um aviso de estado vazio em vez de opinioes ficticias.
+  Publicar avaliacoes inventadas viola as politicas da Shopify e
+  do Google, alem da legislacao de defesa do consumidor.
+
+  OBSERVACOES:
+  O aviso de estado vazio some sozinho assim que o primeiro
+  depoimento real for cadastrado.
+{%- endcomment -%}
+
+{%- liquid
+  assign preenchidos = 0
+  for block in section.blocks
+    if block.settings.texto != blank
+      assign preenchidos = preenchidos | plus: 1
+    endif
+  endfor
+-%}
+
+{%- unless section.settings.modo == 'oculto' -%}
+  <section class="pv-section pv-section--{{ section.settings.esquema }} pv-section--pad-{{ section.settings.espacamento }}">
+    <div class="pv-wrap">
+      {%- if section.settings.titulo != blank -%}
+        <div class="pv-section__head {% if section.settings.alinhamento == 'centro' %}pv-section__head--center{% endif %}">
+          {%- if section.settings.eyebrow != blank -%}
+            <span class="pv-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+          {%- endif -%}
+          <h2 class="pv-section__title">{{ section.settings.titulo | escape }}</h2>
+          {%- if section.settings.texto != blank -%}
+            <div class="pv-section__sub rte">{{ section.settings.texto }}</div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.modo == 'app' -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == '@app' -%}
+            {% render block %}
+          {%- endif -%}
+        {%- endfor -%}
+
+        {%- unless section.blocks.size > 0 -%}
+          <div class="pv-avaliacoes__vazio">
+            Espaço reservado para o app de avaliações. No editor de temas, adicione o bloco do seu app dentro desta section.
+          </div>
+        {%- endunless -%}
+
+      {%- else -%}
+        {%- if section.settings.nota_media != blank -%}
+          <div class="pv-avaliacoes__resumo">
+            <div class="pv-avaliacoes__nota">
+              <strong>{{ section.settings.nota_media | escape }}</strong>
+              {% render 'estrelas', nota: section.settings.nota_estrelas, tamanho: 'g', rotulo: section.settings.nota_media %}
+              {%- if section.settings.total_texto != blank -%}
+                <span>{{ section.settings.total_texto | escape }}</span>
+              {%- endif -%}
+            </div>
+
+            <div class="pv-barras">
+              {%- for i in (1..5) -%}
+                {%- liquid
+                  assign estrela = 6 | minus: i
+                  case estrela
+                    when 5
+                      assign pct = section.settings.dist_5
+                    when 4
+                      assign pct = section.settings.dist_4
+                    when 3
+                      assign pct = section.settings.dist_3
+                    when 2
+                      assign pct = section.settings.dist_2
+                    else
+                      assign pct = section.settings.dist_1
+                  endcase
+                -%}
+                <div class="pv-barra">
+                  <span>{{ estrela }} ★</span>
+                  <span class="pv-barra__trilho">
+                    <span class="pv-barra__preench" style="width: {{ pct }}%;"></span>
+                  </span>
+                  <span class="pv-barra__qtd">{{ pct }}%</span>
+                </div>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endif -%}
+
+        {%- if preenchidos > 0 -%}
+          <div class="pv-avaliacoes__grid" style="--pv-cols: {{ section.settings.colunas }};">
+            {%- for block in section.blocks -%}
+              {%- if block.settings.texto != blank -%}
+                <article class="pv-review" {{ block.shopify_attributes }}>
+                  {%- if block.settings.imagem != blank -%}
+                    <figure class="pv-review__media">
+                      {{
+                        block.settings.imagem
+                        | image_url: width: 800
+                        | image_tag: loading: 'lazy', widths: '250, 400, 600, 800', sizes: '(min-width: 990px) 25vw, 90vw', alt: block.settings.autor | escape
+                      }}
+                    </figure>
+                  {%- endif -%}
+                  <div class="pv-review__corpo">
+                    <p class="pv-review__autor">
+                      <span class="pv-review__inicial" aria-hidden="true">{{ block.settings.autor | slice: 0 | upcase }}</span>
+                      {{ block.settings.autor | escape }}
+                    </p>
+                    {% render 'estrelas', nota: block.settings.nota %}
+                    <p class="pv-review__texto">{{ block.settings.texto | escape }}</p>
+                  </div>
+                </article>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- else -%}
+          <div class="pv-avaliacoes__vazio">
+            Nenhuma avaliação cadastrada ainda. Adicione opiniões reais de clientes nos blocos desta section, ou mude o modo para “App de avaliações”.
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+  </section>
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "Produto · Avaliações",
+  "tag": "section",
+  "class": "section-produto-avaliacoes",
+  "settings": [
+    {
+      "type": "select", "id": "modo", "label": "Modo", "default": "manual",
+      "options": [
+        { "value": "manual", "label": "Depoimentos cadastrados aqui" },
+        { "value": "app", "label": "App de avaliações (Judge.me, Loox…)" },
+        { "value": "oculto", "label": "Ocultar a section" }
+      ]
+    },
+    { "type": "text", "id": "eyebrow", "label": "Etiqueta acima do título" },
+    { "type": "text", "id": "titulo", "default": "Opiniones de clientes", "label": "Título" },
+    { "type": "richtext", "id": "texto", "label": "Texto" },
+    {
+      "type": "select", "id": "alinhamento", "label": "Alinhamento do cabeçalho", "default": "esq",
+      "options": [{ "value": "esq", "label": "À esquerda" }, { "value": "centro", "label": "Centralizado" }]
+    },
+    { "type": "range", "id": "colunas", "min": 2, "max": 4, "step": 1, "default": 4, "label": "Colunas no desktop" },
+    { "type": "header", "content": "Resumo da nota", "info": "Preencha SOMENTE com números reais. Deixe a nota média vazia para ocultar o resumo inteiro." },
+    { "type": "text", "id": "nota_media", "label": "Nota média", "info": "Ex.: 4,9" },
+    { "type": "range", "id": "nota_estrelas", "min": 1, "max": 5, "step": 1, "default": 5, "label": "Estrelas exibidas" },
+    { "type": "text", "id": "total_texto", "label": "Texto do total", "info": "Ex.: 128 opiniones verificadas" },
+    { "type": "range", "id": "dist_5", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 0, "label": "5 estrelas" },
+    { "type": "range", "id": "dist_4", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 0, "label": "4 estrelas" },
+    { "type": "range", "id": "dist_3", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 0, "label": "3 estrelas" },
+    { "type": "range", "id": "dist_2", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 0, "label": "2 estrelas" },
+    { "type": "range", "id": "dist_1", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 0, "label": "1 estrela" },
+    { "type": "header", "content": "Aparência" },
+    {
+      "type": "select", "id": "esquema", "label": "Fundo", "default": "light",
+      "options": [
+        { "value": "light", "label": "Claro" }, { "value": "contrast", "label": "Contraste" },
+        { "value": "cream", "label": "Bege" }, { "value": "dark", "label": "Escuro" }, { "value": "black", "label": "Preto" }
+      ]
+    },
+    {
+      "type": "select", "id": "espacamento", "label": "Espaçamento vertical", "default": "m",
+      "options": [{ "value": "s", "label": "Pequeno" }, { "value": "m", "label": "Médio" }, { "value": "l", "label": "Grande" }]
+    }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    {
+      "type": "avaliacao",
+      "name": "Avaliação",
+      "settings": [
+        { "type": "image_picker", "id": "imagem", "label": "Foto do cliente", "info": "800 × 800 px, quadrada. Opcional." },
+        { "type": "text", "id": "autor", "label": "Nome do cliente" },
+        { "type": "range", "id": "nota", "min": 1, "max": 5, "step": 1, "default": 5, "label": "Estrelas" },
+        { "type": "text", "id": "texto", "label": "Depoimento", "info": "Use apenas depoimentos reais. O card só aparece depois de preenchido." }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Produto · Avaliações", "blocks": [{ "type": "avaliacao" }, { "type": "avaliacao" }, { "type": "avaliacao" }, { "type": "avaliacao" }] }
+  ]
+}
+{% endschema %}

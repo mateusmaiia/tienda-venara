@@ -1,0 +1,125 @@
+{%- comment -%}
+  ============================================================
+  PRODUTO · ANTES E DEPOIS — comparacoes lado a lado
+  ============================================================
+
+  O QUE FAZ:
+  Grid de comparadores. Cada block e um par de imagens (antes e
+  depois) com rotulos sobrepostos e uma legenda embaixo.
+
+  ONDE E USADA:
+  templates/product.venara.json, depois da section de
+  funcionamento do produto.
+
+  OBSERVACOES:
+  - Nesta fase o comparador e ESTATICO (as duas imagens lado a
+    lado). O slider arrastavel entra na etapa 2 de refinamento.
+  - Use pares com o MESMO enquadramento e a MESMA distancia, senao
+    a comparacao perde credibilidade.
+{%- endcomment -%}
+
+<section class="pv-section pv-section--{{ section.settings.esquema }} pv-section--pad-{{ section.settings.espacamento }}">
+  <div class="pv-wrap">
+    {%- if section.settings.titulo != blank or section.settings.texto != blank -%}
+      <div class="pv-section__head {% if section.settings.alinhamento == 'centro' %}pv-section__head--center{% endif %}">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="pv-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.titulo != blank -%}
+          <h2 class="pv-section__title">{{ section.settings.titulo | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.texto != blank -%}
+          <div class="pv-section__sub rte">{{ section.settings.texto }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="pv-antesdepois__grid" style="--pv-cols: {{ section.blocks.size | at_most: 2 }};">
+        {%- for block in section.blocks -%}
+          <div class="pv-comparador" {{ block.shopify_attributes }}>
+            <div class="pv-comparador__par">
+              <figure class="pv-comparador__lado">
+                <span class="pv-comparador__rotulo">{{ section.settings.rotulo_antes | escape }}</span>
+                {%- if block.settings.imagem_antes != blank -%}
+                  {{
+                    block.settings.imagem_antes
+                    | image_url: width: 900
+                    | image_tag: loading: 'lazy', widths: '300, 500, 700, 900', sizes: '(min-width: 990px) 25vw, 50vw', alt: block.settings.alt_antes | escape
+                  }}
+                {%- else -%}
+                  {{ 'product-2' | placeholder_svg_tag: 'pv-ph' }}
+                {%- endif -%}
+              </figure>
+
+              <figure class="pv-comparador__lado">
+                <span class="pv-comparador__rotulo pv-comparador__rotulo--depois">{{ section.settings.rotulo_depois | escape }}</span>
+                {%- if block.settings.imagem_depois != blank -%}
+                  {{
+                    block.settings.imagem_depois
+                    | image_url: width: 900
+                    | image_tag: loading: 'lazy', widths: '300, 500, 700, 900', sizes: '(min-width: 990px) 25vw, 50vw', alt: block.settings.alt_depois | escape
+                  }}
+                {%- else -%}
+                  {{ 'product-3' | placeholder_svg_tag: 'pv-ph' }}
+                {%- endif -%}
+              </figure>
+            </div>
+
+            {%- if block.settings.legenda != blank -%}
+              <p class="pv-comparador__legenda">{{ block.settings.legenda | escape }}</p>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Produto · Antes e depois",
+  "tag": "section",
+  "class": "section-produto-antes-depois",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Etiqueta acima do título" },
+    { "type": "text", "id": "titulo", "default": "Antes y después, sin retoques", "label": "Título" },
+    { "type": "richtext", "id": "texto", "label": "Texto" },
+    {
+      "type": "select", "id": "alinhamento", "label": "Alinhamento do cabeçalho", "default": "esq",
+      "options": [{ "value": "esq", "label": "À esquerda" }, { "value": "centro", "label": "Centralizado" }]
+    },
+    { "type": "text", "id": "rotulo_antes", "default": "Antes", "label": "Rótulo do lado esquerdo" },
+    { "type": "text", "id": "rotulo_depois", "default": "Después", "label": "Rótulo do lado direito" },
+    { "type": "header", "content": "Aparência" },
+    {
+      "type": "select", "id": "esquema", "label": "Fundo", "default": "light",
+      "options": [
+        { "value": "light", "label": "Claro" }, { "value": "contrast", "label": "Contraste" },
+        { "value": "cream", "label": "Bege" }, { "value": "dark", "label": "Escuro" }, { "value": "black", "label": "Preto" }
+      ]
+    },
+    {
+      "type": "select", "id": "espacamento", "label": "Espaçamento vertical", "default": "m",
+      "options": [{ "value": "s", "label": "Pequeno" }, { "value": "m", "label": "Médio" }, { "value": "l", "label": "Grande" }]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "comparacao",
+      "name": "Comparação",
+      "limit": 4,
+      "settings": [
+        { "type": "image_picker", "id": "imagem_antes", "label": "Imagem — antes", "info": "1200 × 900 px (4:3). Mesmo enquadramento da imagem 'depois'." },
+        { "type": "text", "id": "alt_antes", "label": "Texto alternativo — antes" },
+        { "type": "image_picker", "id": "imagem_depois", "label": "Imagem — depois", "info": "1200 × 900 px (4:3)." },
+        { "type": "text", "id": "alt_depois", "label": "Texto alternativo — depois" },
+        { "type": "text", "id": "legenda", "label": "Legenda" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Produto · Antes e depois", "blocks": [{ "type": "comparacao" }, { "type": "comparacao" }] }
+  ]
+}
+{% endschema %}

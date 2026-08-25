@@ -1,0 +1,137 @@
+{%- comment -%}
+  ============================================================
+  PRODUTO · PROVA SOCIAL — titulo + faixa de imagens de uso real
+  ============================================================
+
+  O QUE FAZ:
+  Faixa com um titulo forte e um grid de imagens do produto sendo
+  usado em situacoes reais. Opcionalmente exibe uma linha de
+  metricas (numero + rotulo) abaixo das imagens.
+
+  ONDE E USADA:
+  templates/product.venara.json, logo abaixo do hero.
+
+  OBSERVACOES:
+  - As metricas vem VAZIAS por padrao e a linha so aparece se
+    algum numero for preenchido: o tema nao inventa dados.
+  - Sem imagem carregada, cada celula mostra o placeholder do
+    Shopify no aspect-ratio final, entao o layout ja fica correto.
+{%- endcomment -%}
+
+{%- liquid
+  assign tem_metricas = false
+  if section.settings.metrica_1_num != blank or section.settings.metrica_2_num != blank or section.settings.metrica_3_num != blank
+    assign tem_metricas = true
+  endif
+-%}
+
+<section class="pv-section pv-section--{{ section.settings.esquema }} pv-section--pad-{{ section.settings.espacamento }}">
+  <div class="pv-wrap">
+    {%- if section.settings.titulo != blank or section.settings.subtitulo != blank -%}
+      <div class="pv-section__head pv-section__head--center">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="pv-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.titulo != blank -%}
+          <h2 class="pv-section__title">{{ section.settings.titulo | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subtitulo != blank -%}
+          <div class="pv-section__sub rte">{{ section.settings.subtitulo }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="pv-provasocial__grid" style="--pv-cols: {{ section.blocks.size | at_most: 4 }};">
+        {%- for block in section.blocks -%}
+          <figure class="pv-provasocial__fig" {{ block.shopify_attributes }}>
+            {%- if block.settings.imagem != blank -%}
+              {{
+                block.settings.imagem
+                | image_url: width: 1200
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '400, 600, 800, 1200',
+                  sizes: '(min-width: 750px) 33vw, 100vw',
+                  alt: block.settings.alt | escape
+              }}
+            {%- else -%}
+              {{ 'lifestyle-1' | placeholder_svg_tag: 'pv-ph' }}
+            {%- endif -%}
+          </figure>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if tem_metricas -%}
+      <div class="pv-metricas">
+        {%- for i in (1..3) -%}
+          {%- liquid
+            case i
+              when 1
+                assign m_num = section.settings.metrica_1_num
+                assign m_lab = section.settings.metrica_1_lab
+              when 2
+                assign m_num = section.settings.metrica_2_num
+                assign m_lab = section.settings.metrica_2_lab
+              when 3
+                assign m_num = section.settings.metrica_3_num
+                assign m_lab = section.settings.metrica_3_lab
+            endcase
+          -%}
+          {%- if m_num != blank -%}
+            <div>
+              <span class="pv-metricas__num">{{ m_num | escape }}</span>
+              <span class="pv-metricas__lab">{{ m_lab | escape }}</span>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Produto · Prova social",
+  "tag": "section",
+  "class": "section-produto-prova-social",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Etiqueta acima do título" },
+    { "type": "text", "id": "titulo", "default": "Hogares que ya limpian sin esfuerzo", "label": "Título" },
+    { "type": "richtext", "id": "subtitulo", "label": "Subtítulo" },
+    {
+      "type": "select", "id": "esquema", "label": "Fundo", "default": "light",
+      "options": [
+        { "value": "light", "label": "Claro" }, { "value": "contrast", "label": "Contraste" },
+        { "value": "cream", "label": "Bege" }, { "value": "dark", "label": "Escuro" }, { "value": "black", "label": "Preto" }
+      ]
+    },
+    {
+      "type": "select", "id": "espacamento", "label": "Espaçamento vertical", "default": "m",
+      "options": [{ "value": "s", "label": "Pequeno" }, { "value": "m", "label": "Médio" }, { "value": "l", "label": "Grande" }]
+    },
+    { "type": "header", "content": "Métricas (opcional)", "info": "Deixe vazio até ter números reais. A linha inteira some se nada for preenchido." },
+    { "type": "text", "id": "metrica_1_num", "label": "Número 1" },
+    { "type": "text", "id": "metrica_1_lab", "label": "Rótulo 1" },
+    { "type": "text", "id": "metrica_2_num", "label": "Número 2" },
+    { "type": "text", "id": "metrica_2_lab", "label": "Rótulo 2" },
+    { "type": "text", "id": "metrica_3_num", "label": "Número 3" },
+    { "type": "text", "id": "metrica_3_lab", "label": "Rótulo 3" }
+  ],
+  "blocks": [
+    {
+      "type": "imagem",
+      "name": "Imagem",
+      "limit": 4,
+      "settings": [
+        { "type": "image_picker", "id": "imagem", "label": "Imagem", "info": "Recomendado: 1200 × 1200 px, quadrada." },
+        { "type": "text", "id": "alt", "label": "Texto alternativo" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Produto · Prova social", "blocks": [{ "type": "imagem" }, { "type": "imagem" }, { "type": "imagem" }] }
+  ]
+}
+{% endschema %}

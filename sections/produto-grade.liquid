@@ -1,0 +1,135 @@
+{%- comment -%}
+  ============================================================
+  PRODUTO · GRADE — grid de cards com imagem e legenda
+  ============================================================
+
+  O QUE FAZ:
+  Grid configuravel de cards (imagem + titulo + texto). O numero de
+  colunas, a proporcao da imagem, o estilo do card e o fundo sao
+  todos settings, o que permite reaproveitar esta MESMA section em
+  papeis visuais diferentes.
+
+  ONDE E USADA:
+  templates/product.venara.json, 3 vezes:
+  - Acessorios: 2 colunas, cards com fundo, fundo escuro.
+  - Usos/ambientes: 5 colunas em faixa, cards sem fundo, vertical.
+  - O que vem na caixa: 4 colunas, cards sem fundo.
+
+  OBSERVACOES:
+  - Layout 'faixa' vira scroll horizontal no mobile em vez de
+    empilhar 6 cards um embaixo do outro.
+  - Sem imagem, cada card mostra o placeholder do Shopify.
+{%- endcomment -%}
+
+<section class="pv-section pv-section--{{ section.settings.esquema }} pv-section--pad-{{ section.settings.espacamento }}">
+  <div class="pv-wrap">
+    {%- if section.settings.titulo != blank or section.settings.texto != blank -%}
+      <div class="pv-section__head {% if section.settings.alinhamento == 'centro' %}pv-section__head--center{% endif %}">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="pv-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.titulo != blank -%}
+          <h2 class="pv-section__title">{{ section.settings.titulo | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.texto != blank -%}
+          <div class="pv-section__sub rte">{{ section.settings.texto }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div
+        class="pv-grade {% if section.settings.layout == 'faixa' %}pv-grade--faixa{% endif %}"
+        style="--pv-cols: {{ section.settings.colunas }};"
+      >
+        {%- for block in section.blocks -%}
+          <article class="pv-card pv-card--{{ section.settings.proporcao }} {% if section.settings.estilo_card == 'nu' %}pv-card--nu{% endif %}" {{ block.shopify_attributes }}>
+            <figure class="pv-card__media">
+              {%- if block.settings.imagem != blank -%}
+                {{
+                  block.settings.imagem
+                  | image_url: width: 1200
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '300, 500, 700, 900, 1200',
+                    sizes: '(min-width: 990px) 30vw, (min-width: 750px) 45vw, 90vw',
+                    alt: block.settings.titulo | escape
+                }}
+              {%- else -%}
+                {{ 'product-apparel-2' | placeholder_svg_tag: 'pv-ph' }}
+              {%- endif -%}
+            </figure>
+
+            {%- if block.settings.titulo != blank or block.settings.texto != blank -%}
+              <div class="pv-card__corpo">
+                {%- if block.settings.titulo != blank -%}
+                  <h3 class="pv-card__titulo">{{ block.settings.titulo | escape }}</h3>
+                {%- endif -%}
+                {%- if block.settings.texto != blank -%}
+                  <p class="pv-card__texto">{{ block.settings.texto | escape }}</p>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </article>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Produto · Grade de cards",
+  "tag": "section",
+  "class": "section-produto-grade",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Etiqueta acima do título" },
+    { "type": "text", "id": "titulo", "default": "Un accesorio para cada tarea", "label": "Título" },
+    { "type": "richtext", "id": "texto", "label": "Texto" },
+    {
+      "type": "select", "id": "alinhamento", "label": "Alinhamento do cabeçalho", "default": "centro",
+      "options": [{ "value": "esq", "label": "À esquerda" }, { "value": "centro", "label": "Centralizado" }]
+    },
+    { "type": "header", "content": "Grade" },
+    { "type": "range", "id": "colunas", "min": 2, "max": 6, "step": 1, "default": 2, "label": "Colunas no desktop" },
+    {
+      "type": "select", "id": "layout", "label": "Comportamento", "default": "grade",
+      "options": [{ "value": "grade", "label": "Grade (quebra em linhas)" }, { "value": "faixa", "label": "Faixa (rola na horizontal)" }]
+    },
+    {
+      "type": "select", "id": "proporcao", "label": "Proporção da imagem", "default": "43",
+      "options": [{ "value": "43", "label": "Horizontal 4:3" }, { "value": "11", "label": "Quadrada 1:1" }, { "value": "45", "label": "Vertical 4:5" }]
+    },
+    {
+      "type": "select", "id": "estilo_card", "label": "Estilo do card", "default": "caixa",
+      "options": [{ "value": "caixa", "label": "Com fundo" }, { "value": "nu", "label": "Sem fundo, texto centralizado" }]
+    },
+    { "type": "header", "content": "Aparência" },
+    {
+      "type": "select", "id": "esquema", "label": "Fundo", "default": "light",
+      "options": [
+        { "value": "light", "label": "Claro" }, { "value": "contrast", "label": "Contraste" },
+        { "value": "cream", "label": "Bege" }, { "value": "dark", "label": "Escuro" }, { "value": "black", "label": "Preto" }
+      ]
+    },
+    {
+      "type": "select", "id": "espacamento", "label": "Espaçamento vertical", "default": "m",
+      "options": [{ "value": "s", "label": "Pequeno" }, { "value": "m", "label": "Médio" }, { "value": "l", "label": "Grande" }]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Card",
+      "settings": [
+        { "type": "image_picker", "id": "imagem", "label": "Imagem" },
+        { "type": "text", "id": "titulo", "default": "Nombre del accesorio", "label": "Título" },
+        { "type": "text", "id": "texto", "label": "Texto" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Produto · Grade de cards", "blocks": [{ "type": "card" }, { "type": "card" }, { "type": "card" }, { "type": "card" }] }
+  ]
+}
+{% endschema %}

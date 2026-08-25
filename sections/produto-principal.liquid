@@ -1,0 +1,655 @@
+{%- comment -%}
+  ============================================================
+  PRODUTO PRINCIPAL — hero da pagina de produto (template Venara)
+  ============================================================
+
+  O QUE FAZ:
+  Monta a area principal da pagina de produto em duas colunas:
+  esquerda com a galeria (imagem grande + miniaturas) e os selos
+  de confianca; direita com etiquetas, titulo, avaliacao, preco,
+  economia, beneficios, seletor de variante, quantidade, infos de
+  entrega, CTA de compra, depoimento e accordions.
+
+  ONDE E USADA:
+  templates/product.venara.json, como section "main".
+
+  RELACAO COM O TEMA BASE:
+  Esta section NAO substitui sections/main-product.liquid — ela
+  convive com ela. O template product.json original continua
+  intacto e funcionando.
+
+  COMPATIBILIDADE (IMPORTANTE — NAO RENOMEAR):
+  snippets/product-variant-selection.liquid (nao modificado) roda
+  em cima desta marcacao e procura por, exatamente:
+    [data-section-id]  .product__price  .product__add-to-cart
+    .product-variant-id  .product__option  .product__swatch
+    .quantity-selector  .quantity__input  [name=plus] [name=minus]
+    #ProductMedia-{{ section.id }}  [data-variant-json]
+  Renomear qualquer uma dessas classes quebra a troca de variante.
+
+  PRINCIPAIS PARTES:
+  - {% form 'product' %}: form NATIVO de add-to-cart, identico ao
+    do tema base (mesmo hidden input, mesmo payment_button).
+  - Loop de section.blocks: cada parte da coluna direita e um
+    block reordenavel no editor.
+  - variant_picker com dois estilos: 'cards' (ofertas lado a lado,
+    so quando o produto tem 1 opcao) e 'swatches' (padrao do tema).
+  - data-variant-json: mesmo formato do main-product.liquid.
+
+  OBSERVACOES:
+  - CSS em assets/produto.css e JS em assets/produto.js, carregados
+    aqui para nao pesarem nas outras paginas da loja.
+  - Nenhum dado e inventado: preco, economia e % de desconto saem
+    de product.price / compare_at_price reais.
+{%- endcomment -%}
+
+{{ 'produto.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'produto.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign product_form_id = 'produto-form-' | append: section.id
+  assign current_variant = product.selected_or_first_available_variant
+
+  assign tem_promocao = false
+  if current_variant.compare_at_price > current_variant.price
+    assign tem_promocao = true
+    assign economia = current_variant.compare_at_price | minus: current_variant.price
+    assign economia_pct = economia | times: 100.0 | divided_by: current_variant.compare_at_price | round
+  endif
+
+  assign opcoes_reais = product.options_with_values.size
+  assign estilo_variante = section.settings.estilo_variante
+  if opcoes_reais > 1
+    assign estilo_variante = 'swatches'
+  endif
+-%}
+
+<section
+  class="pv-section pv-hero"
+  data-section-id="{{ section.id }}"
+  data-pv-produto
+>
+  <div class="pv-wrap">
+    <div class="pv-hero__grid">
+
+      {%- comment -%} ---------- COLUNA ESQUERDA: MIDIA ---------- {%- endcomment -%}
+      <div class="pv-hero__col-media">
+        {% render 'produto-galeria',
+          produto: product,
+          section_id: section.id,
+          mostrar_selo: section.settings.mostrar_selo_desconto,
+          texto_tag: section.settings.etiqueta_galeria,
+          proporcao: section.settings.proporcao_galeria
+        %}
+
+        {%- if section.settings.mostrar_selos -%}
+          <div class="pv-selos">
+            {%- for i in (1..3) -%}
+              {%- liquid
+                case i
+                  when 1
+                    assign selo_icone = section.settings.selo_1_icone
+                    assign selo_texto = section.settings.selo_1_texto
+                  when 2
+                    assign selo_icone = section.settings.selo_2_icone
+                    assign selo_texto = section.settings.selo_2_texto
+                  when 3
+                    assign selo_icone = section.settings.selo_3_icone
+                    assign selo_texto = section.settings.selo_3_texto
+                endcase
+              -%}
+              {%- if selo_texto != blank -%}
+                <div class="pv-selos__item">
+                  {% render 'icon', name: selo_icone %}
+                  <span class="pv-selos__texto">{{ selo_texto | escape }}</span>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} ---------- COLUNA DIREITA: INFORMACOES ---------- {%- endcomment -%}
+      <div class="pv-hero__col-info">
+        <div class="pv-info">
+          {%- form 'product',
+            product,
+            id: product_form_id,
+            class: 'pv-form',
+            novalidate: 'novalidate',
+            data-type: 'add-to-cart-form'
+          -%}
+            <input
+              type="hidden"
+              name="id"
+              value="{{ current_variant.id }}"
+              {% if current_variant.available == false %}disabled{% endif %}
+              class="product-variant-id"
+            >
+
+            {%- for block in section.blocks -%}
+              {%- case block.type -%}
+
+                {%- when '@app' -%}
+                  {% render block %}
+
+                {%- when 'etiquetas' -%}
+                  {%- if block.settings.etiqueta_1 != blank or block.settings.etiqueta_2 != blank -%}
+                    <div class="pv-info__tags" {{ block.shopify_attributes }}>
+                      {%- if block.settings.etiqueta_1 != blank -%}
+                        <span class="pv-tag pv-tag--destaque">{{ block.settings.etiqueta_1 | escape }}</span>
+                      {%- endif -%}
+                      {%- if block.settings.etiqueta_2 != blank -%}
+                        <span class="pv-tag pv-tag--neutro">{{ block.settings.etiqueta_2 | escape }}</span>
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+
+                {%- when 'vendor' -%}
+                  {%- if product.vendor != blank -%}
+                    <p class="pv-info__vendor" {{ block.shopify_attributes }}>{{ product.vendor }}</p>
+                  {%- endif -%}
+
+                {%- when 'title' -%}
+                  <h1 class="pv-info__titulo" {{ block.shopify_attributes }}>
+                    {%- if block.settings.titulo_alternativo != blank -%}
+                      {{ block.settings.titulo_alternativo | escape }}
+                    {%- else -%}
+                      {{ product.title | escape }}
+                    {%- endif -%}
+                  </h1>
+
+                {%- when 'avaliacao' -%}
+                  {%- if block.settings.mostrar -%}
+                    <div class="pv-rating" {{ block.shopify_attributes }}>
+                      {% render 'estrelas', nota: block.settings.nota, rotulo: block.settings.texto %}
+                      {%- if block.settings.texto != blank -%}
+                        <span class="pv-rating__texto">{{ block.settings.texto | escape }}</span>
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+
+                {%- when 'resumo' -%}
+                  {%- if block.settings.texto != blank -%}
+                    <div class="pv-info__resumo rte" {{ block.shopify_attributes }}>{{ block.settings.texto }}</div>
+                  {%- endif -%}
+
+                {%- when 'price' -%}
+                  <div {{ block.shopify_attributes }}>
+                    <div class="pv-preco product__price">
+                      {% render 'price', product: product, use_variant: true, show_compare: true %}
+                    </div>
+
+                    {%- if tem_promocao and block.settings.mostrar_economia -%}
+                      <p class="pv-economia">
+                        {% render 'icon', name: 'faisca' %}
+                        {{ block.settings.rotulo_economia | escape }}
+                        {{ economia | money }} ({{ economia_pct }}%)
+                      </p>
+                    {%- endif -%}
+
+                    {%- if current_variant.unit_price_measurement -%}
+                      <p class="pv-info__taxas">
+                        {{ current_variant.unit_price | money }}
+                        <span aria-hidden="true">/</span>
+                        {%- if current_variant.unit_price_measurement.reference_value != 1 -%}
+                          {{ current_variant.unit_price_measurement.reference_value }}
+                        {%- endif -%}
+                        {{ current_variant.unit_price_measurement.reference_unit }}
+                      </p>
+                    {%- endif -%}
+
+                    {%- if cart.taxes_included or shop.shipping_policy.body != blank -%}
+                      <p class="pv-info__taxas">
+                        {%- if cart.taxes_included -%}{{ 'products.product.include_taxes' | t }}{%- endif -%}
+                        {%- if shop.shipping_policy.body != blank -%}
+                          {{ 'products.product.shipping_policy_html' | t: link: shop.shipping_policy.url }}
+                        {%- endif -%}
+                      </p>
+                    {%- endif -%}
+                  </div>
+
+                {%- when 'beneficios' -%}
+                  {%- if block.settings.lista != blank -%}
+                    <div class="pv-beneficios rte" {{ block.shopify_attributes }}>{{ block.settings.lista }}</div>
+                  {%- endif -%}
+
+                {%- when 'variant_picker' -%}
+                  {%- unless product.has_only_default_variant -%}
+                    <div class="product__variants" {{ block.shopify_attributes }}>
+                      {%- for option in product.options_with_values -%}
+                        {%- assign idx_opcao = forloop.index0 -%}
+                        <fieldset class="product__option">
+                          <legend class="product__option-name">{{ option.name }}</legend>
+
+                          <div class="{% if estilo_variante == 'cards' %}pv-ofertas pv-ofertas--{{ option.values.size }}{% endif %}">
+                            {%- for value in option.values -%}
+                              {%- liquid
+                                assign option_disabled = true
+                                assign variante_do_valor = false
+                                for variant in product.variants
+                                  if variant.options[idx_opcao] == value
+                                    if variante_do_valor == false
+                                      assign variante_do_valor = variant
+                                    endif
+                                    if variant.available
+                                      assign option_disabled = false
+                                      assign variante_do_valor = variant
+                                      break
+                                    endif
+                                  endif
+                                endfor
+                              -%}
+
+                              {%- if estilo_variante == 'cards' -%}
+                                <label class="pv-oferta product__swatch {% if option.selected_value == value %}is-selected{% endif %} {% if option_disabled %}is-unavailable{% endif %}">
+                                  <input
+                                    type="radio"
+                                    name="{{ option.name }}"
+                                    value="{{ value | escape }}"
+                                    class="visually-hidden"
+                                    {% if option.selected_value == value %}checked{% endif %}
+                                    data-option-index="{{ idx_opcao }}"
+                                  >
+                                  {%- if block.settings.fita_destaque != blank and forloop.last -%}
+                                    <span class="pv-oferta__fita">{{ block.settings.fita_destaque | escape }}</span>
+                                  {%- endif -%}
+                                  {%- if variante_do_valor.featured_media -%}
+                                    {{
+                                      variante_do_valor.featured_media
+                                      | image_url: width: 300
+                                      | image_tag: class: 'pv-oferta__img', loading: 'lazy', widths: '150, 300', sizes: '150px', alt: ''
+                                    }}
+                                  {%- endif -%}
+                                  <span class="pv-oferta__nome">{{ value }}</span>
+                                  {%- if variante_do_valor.price -%}
+                                    <span class="pv-oferta__preco">{{ variante_do_valor.price | money }}</span>
+                                  {%- endif -%}
+                                </label>
+                              {%- else -%}
+                                <label class="product__swatch {% if option.selected_value == value %}is-selected{% endif %} {% if option_disabled %}is-unavailable{% endif %}">
+                                  <input
+                                    type="radio"
+                                    name="{{ option.name }}"
+                                    value="{{ value | escape }}"
+                                    class="visually-hidden"
+                                    {% if option.selected_value == value %}checked{% endif %}
+                                    data-option-index="{{ idx_opcao }}"
+                                  >
+                                  {%- if value.swatch.image -%}
+                                    <span class="product__swatch-media" style="background-image:url({{ value.swatch.image | image_url: width: 100 }})"></span>
+                                  {%- elsif value.swatch.color -%}
+                                    <span class="product__swatch-color" style="background-color:{{ value.swatch.color }}"></span>
+                                  {%- else -%}
+                                    <span class="product__swatch-label">{{ value }}</span>
+                                  {%- endif -%}
+                                </label>
+                              {%- endif -%}
+                            {%- endfor -%}
+                          </div>
+                        </fieldset>
+                      {%- endfor -%}
+                    </div>
+
+                    <script type="application/json" data-variant-json>
+                      [
+                        {%- for variant in product.variants -%}
+                          {
+                            "id": {{ variant.id | json }},
+                            "options": {{ variant.options | json }},
+                            "available": {{ variant.available | json }},
+                            "featured_media_id": {{ variant.featured_media.id | json }},
+                            "price_html": {%- capture variant_price_html -%}{% render 'price', product: variant, use_variant: false, show_compare: true %}{%- endcapture -%}{{ variant_price_html | strip_newlines | json }}
+                          }{%- unless forloop.last -%},{%- endunless -%}
+                        {%- endfor -%}
+                      ]
+                    </script>
+                  {%- endunless -%}
+
+                {%- when 'quantity' -%}
+                  <div class="pv-qtd" {{ block.shopify_attributes }}>
+                    <label class="pv-qtd__label" for="Quantity-{{ section.id }}">
+                      {{ 'products.product.quantity.label' | t }}
+                    </label>
+                    <div class="pv-qtd__ctrl quantity-selector">
+                      <button type="button" class="quantity__button" name="minus" aria-label="{{ 'products.product.quantity.decrease' | t: product: product.title | escape }}">&minus;</button>
+                      <input
+                        class="quantity__input"
+                        type="number"
+                        name="quantity"
+                        id="Quantity-{{ section.id }}"
+                        min="1"
+                        value="1"
+                        aria-label="{{ 'products.product.quantity.input_label' | t: product: product.title | escape }}"
+                      >
+                      <button type="button" class="quantity__button" name="plus" aria-label="{{ 'products.product.quantity.increase' | t: product: product.title | escape }}">&plus;</button>
+                    </div>
+                  </div>
+
+                {%- when 'entrega' -%}
+                  <div class="pv-entrega" {{ block.shopify_attributes }}>
+                    {%- if block.settings.item_1_titulo != blank -%}
+                      <div class="pv-entrega__item">
+                        {% render 'icon', name: block.settings.item_1_icone %}
+                        <span>
+                          <strong>{{ block.settings.item_1_titulo | escape }}</strong>
+                          <span>{{ block.settings.item_1_texto | escape }}</span>
+                        </span>
+                      </div>
+                    {%- endif -%}
+                    {%- if block.settings.item_2_titulo != blank -%}
+                      <div class="pv-entrega__item">
+                        {% render 'icon', name: block.settings.item_2_icone %}
+                        <span>
+                          <strong>{{ block.settings.item_2_titulo | escape }}</strong>
+                          <span>{{ block.settings.item_2_texto | escape }}</span>
+                        </span>
+                      </div>
+                    {%- endif -%}
+                  </div>
+
+                {%- when 'buy_buttons' -%}
+                  <div class="pv-comprar" id="comprar" {{ block.shopify_attributes }}>
+                    <button
+                      type="submit"
+                      name="add"
+                      class="pv-btn pv-btn--cta product__add-to-cart pv-comprar__submit"
+                      {% if current_variant.available == false %}disabled{% endif %}
+                    >
+                      <span>
+                        {%- liquid
+                          if current_variant.available
+                            if block.settings.texto_botao != blank
+                              echo block.settings.texto_botao | escape
+                            else
+                              echo 'products.product.add_to_cart' | t
+                            endif
+                          else
+                            echo 'products.product.sold_out' | t
+                          endif
+                        -%}
+                      </span>
+                    </button>
+
+                    {%- if block.settings.show_dynamic_checkout -%}
+                      {{ form | payment_button }}
+                    {%- endif -%}
+
+                    {%- if block.settings.nota != blank -%}
+                      <p class="pv-comprar__nota">{{ block.settings.nota | escape }}</p>
+                    {%- endif -%}
+                  </div>
+
+                {%- when 'depoimento' -%}
+                  {%- if block.settings.texto != blank -%}
+                    <figure class="pv-depoimento" {{ block.shopify_attributes }}>
+                      {%- if block.settings.avatar != blank -%}
+                        {{
+                          block.settings.avatar
+                          | image_url: width: 120
+                          | image_tag: class: 'pv-depoimento__avatar', loading: 'lazy', widths: '60, 120', sizes: '46px', alt: block.settings.autor | escape
+                        }}
+                      {%- else -%}
+                        <span class="pv-depoimento__avatar" aria-hidden="true"></span>
+                      {%- endif -%}
+                      <div class="pv-depoimento__corpo">
+                        {% render 'estrelas', nota: block.settings.nota %}
+                        <blockquote class="pv-depoimento__texto">{{ block.settings.texto | escape }}</blockquote>
+                        {%- if block.settings.autor != blank -%}
+                          <figcaption class="pv-depoimento__autor">
+                            {{ block.settings.autor | escape }}
+                            {%- if block.settings.detalhe != blank -%}
+                              <span>· {{ block.settings.detalhe | escape }}</span>
+                            {%- endif -%}
+                          </figcaption>
+                        {%- endif -%}
+                      </div>
+                    </figure>
+                  {%- endif -%}
+
+                {%- when 'acordeao' -%}
+                  <details class="pv-acordeao__item" {{ block.shopify_attributes }}>
+                    <summary>
+                      {{ block.settings.titulo | escape }}
+                      {% render 'icon', name: 'chevron' %}
+                    </summary>
+                    <div class="pv-acordeao__corpo rte">{{ block.settings.conteudo }}</div>
+                  </details>
+
+                {%- when 'custom_liquid' -%}
+                  <div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+
+              {%- endcase -%}
+            {%- endfor -%}
+          {%- endform -%}
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  {%- comment -%} ---------- BARRA FIXA MOBILE ---------- {%- endcomment -%}
+  {%- if section.settings.mostrar_barra_fixa -%}
+    <div class="pv-barra-fixa" data-pv-barra-fixa>
+      <span class="pv-barra-fixa__preco">
+        <strong>{{ current_variant.price | money }}</strong>
+        {%- if tem_promocao -%}<s>{{ current_variant.compare_at_price | money }}</s>{%- endif -%}
+      </span>
+      <button type="button" class="pv-btn pv-btn--cta" data-pv-barra-acao>
+        {%- liquid
+          if section.settings.texto_barra_fixa != blank
+            echo section.settings.texto_barra_fixa | escape
+          else
+            echo 'products.product.add_to_cart' | t
+          endif
+        -%}
+      </button>
+    </div>
+  {%- endif -%}
+</section>
+
+{% render 'product-variant-selection', section_id: section.id, product_form_id: product_form_id %}
+
+{% schema %}
+{
+  "name": "Produto · Principal",
+  "tag": "section",
+  "class": "section-produto-principal",
+  "settings": [
+    { "type": "header", "content": "Galeria" },
+    {
+      "type": "select",
+      "id": "proporcao_galeria",
+      "label": "Proporção da imagem principal",
+      "options": [
+        { "value": "4-5", "label": "Vertical 4:5 (recomendado)" },
+        { "value": "1-1", "label": "Quadrada 1:1" },
+        { "value": "livre", "label": "Original da imagem" }
+      ],
+      "default": "4-5"
+    },
+    { "type": "checkbox", "id": "mostrar_selo_desconto", "default": true, "label": "Mostrar selo de % de desconto", "info": "Calculado do preço comparativo real do produto. Some sozinho se não houver promoção." },
+    { "type": "text", "id": "etiqueta_galeria", "label": "Etiqueta sobre a imagem", "info": "Ex.: Envío gratis. Deixe vazio para ocultar." },
+
+    { "type": "header", "content": "Selos de confiança (abaixo da galeria)" },
+    { "type": "checkbox", "id": "mostrar_selos", "default": true, "label": "Mostrar selos" },
+    { "type": "select", "id": "selo_1_icone", "label": "Ícone 1", "default": "truck", "options": [
+      { "value": "truck", "label": "Caminhão" }, { "value": "cash", "label": "Dinheiro" }, { "value": "shield", "label": "Escudo" },
+      { "value": "check-circle", "label": "Check" }, { "value": "lock", "label": "Cadeado" }, { "value": "clock", "label": "Relógio" },
+      { "value": "retorno", "label": "Devolução" }, { "value": "suporte", "label": "Suporte" }, { "value": "cartao", "label": "Cartão" },
+      { "value": "box", "label": "Caixa" }, { "value": "faisca", "label": "Faísca" }
+    ]},
+    { "type": "text", "id": "selo_1_texto", "default": "Envío gratis a todo el país", "label": "Texto 1" },
+    { "type": "select", "id": "selo_2_icone", "label": "Ícone 2", "default": "cash", "options": [
+      { "value": "truck", "label": "Caminhão" }, { "value": "cash", "label": "Dinheiro" }, { "value": "shield", "label": "Escudo" },
+      { "value": "check-circle", "label": "Check" }, { "value": "lock", "label": "Cadeado" }, { "value": "clock", "label": "Relógio" },
+      { "value": "retorno", "label": "Devolução" }, { "value": "suporte", "label": "Suporte" }, { "value": "cartao", "label": "Cartão" },
+      { "value": "box", "label": "Caixa" }, { "value": "faisca", "label": "Faísca" }
+    ]},
+    { "type": "text", "id": "selo_2_texto", "default": "Pago contra entrega", "label": "Texto 2" },
+    { "type": "select", "id": "selo_3_icone", "label": "Ícone 3", "default": "shield", "options": [
+      { "value": "truck", "label": "Caminhão" }, { "value": "cash", "label": "Dinheiro" }, { "value": "shield", "label": "Escudo" },
+      { "value": "check-circle", "label": "Check" }, { "value": "lock", "label": "Cadeado" }, { "value": "clock", "label": "Relógio" },
+      { "value": "retorno", "label": "Devolução" }, { "value": "suporte", "label": "Suporte" }, { "value": "cartao", "label": "Cartão" },
+      { "value": "box", "label": "Caixa" }, { "value": "faisca", "label": "Faísca" }
+    ]},
+    { "type": "text", "id": "selo_3_texto", "default": "Garantía de 12 meses", "label": "Texto 3" },
+
+    { "type": "header", "content": "Seletor de variante" },
+    {
+      "type": "select",
+      "id": "estilo_variante",
+      "label": "Estilo",
+      "options": [
+        { "value": "cards", "label": "Cards de oferta" },
+        { "value": "swatches", "label": "Botões simples" }
+      ],
+      "default": "cards",
+      "info": "Cards só se aplicam a produtos com 1 opção. Com 2 ou mais opções o tema usa botões simples automaticamente."
+    },
+
+    { "type": "header", "content": "Barra fixa no celular" },
+    { "type": "checkbox", "id": "mostrar_barra_fixa", "default": true, "label": "Mostrar barra fixa com preço e botão" },
+    { "type": "text", "id": "texto_barra_fixa", "label": "Texto do botão da barra fixa", "default": "Comprar ahora" }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    {
+      "type": "etiquetas",
+      "name": "Etiquetas",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "etiqueta_1", "default": "Liquidación", "label": "Etiqueta destacada" },
+        { "type": "text", "id": "etiqueta_2", "label": "Etiqueta secundária" }
+      ]
+    },
+    { "type": "vendor", "name": "Marca", "limit": 1, "settings": [] },
+    {
+      "type": "title",
+      "name": "Título",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "titulo_alternativo", "label": "Título alternativo", "info": "Deixe vazio para usar o nome real do produto cadastrado na Shopify." }
+      ]
+    },
+    {
+      "type": "avaliacao",
+      "name": "Avaliação",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "mostrar", "default": false, "label": "Mostrar", "info": "Desligado por padrão. Só ligue quando tiver avaliações reais." },
+        { "type": "range", "id": "nota", "min": 1, "max": 5, "step": 1, "default": 5, "label": "Estrelas" },
+        { "type": "text", "id": "texto", "label": "Texto ao lado", "info": "Ex.: 4.9 · 128 opiniones. Preencha só com dados reais." }
+      ]
+    },
+    {
+      "type": "resumo",
+      "name": "Resumo curto",
+      "limit": 1,
+      "settings": [
+        { "type": "richtext", "id": "texto", "default": "<p>Describe en una o dos frases el resultado principal que tu cliente obtiene con este producto.</p>", "label": "Texto" }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Preço",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "mostrar_economia", "default": true, "label": "Mostrar quanto o cliente economiza" },
+        { "type": "text", "id": "rotulo_economia", "default": "Ahorras", "label": "Rótulo da economia" }
+      ]
+    },
+    {
+      "type": "beneficios",
+      "name": "Lista de benefícios",
+      "limit": 1,
+      "settings": [
+        { "type": "richtext", "id": "lista", "default": "<ul><li>Primer beneficio principal</li><li>Segundo beneficio principal</li><li>Tercer beneficio principal</li></ul>", "label": "Lista" }
+      ]
+    },
+    {
+      "type": "variant_picker",
+      "name": "Seletor de variante",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "fita_destaque", "label": "Fita no último card", "info": "Ex.: Más vendido. Só aparece no estilo Cards de oferta." }
+      ]
+    },
+    { "type": "quantity", "name": "Quantidade", "limit": 1, "settings": [] },
+    {
+      "type": "entrega",
+      "name": "Informações de entrega",
+      "limit": 1,
+      "settings": [
+        { "type": "select", "id": "item_1_icone", "label": "Ícone 1", "default": "truck", "options": [
+          { "value": "truck", "label": "Caminhão" }, { "value": "clock", "label": "Relógio" }, { "value": "cash", "label": "Dinheiro" },
+          { "value": "shield", "label": "Escudo" }, { "value": "retorno", "label": "Devolução" }, { "value": "cartao", "label": "Cartão" }
+        ]},
+        { "type": "text", "id": "item_1_titulo", "default": "Envío gratis", "label": "Título 1" },
+        { "type": "text", "id": "item_1_texto", "default": "Llega en 1 a 3 días hábiles", "label": "Texto 1" },
+        { "type": "select", "id": "item_2_icone", "label": "Ícone 2", "default": "cash", "options": [
+          { "value": "truck", "label": "Caminhão" }, { "value": "clock", "label": "Relógio" }, { "value": "cash", "label": "Dinheiro" },
+          { "value": "shield", "label": "Escudo" }, { "value": "retorno", "label": "Devolução" }, { "value": "cartao", "label": "Cartão" }
+        ]},
+        { "type": "text", "id": "item_2_titulo", "default": "Pago contra entrega", "label": "Título 2" },
+        { "type": "text", "id": "item_2_texto", "default": "Pagas cuando lo recibes", "label": "Texto 2" }
+      ]
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Botões de compra",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "texto_botao", "label": "Texto do botão", "info": "Deixe vazio para usar o texto padrão do tema." },
+        { "type": "checkbox", "id": "show_dynamic_checkout", "default": true, "label": "Mostrar botões de checkout acelerado", "info": "Shop Pay, PayPal e demais formas habilitadas na loja." },
+        { "type": "text", "id": "nota", "default": "Compra 100% segura · Garantía de 12 meses", "label": "Nota abaixo do botão" }
+      ]
+    },
+    {
+      "type": "depoimento",
+      "name": "Depoimento",
+      "limit": 1,
+      "settings": [
+        { "type": "image_picker", "id": "avatar", "label": "Foto (opcional)" },
+        { "type": "range", "id": "nota", "min": 1, "max": 5, "step": 1, "default": 5, "label": "Estrelas" },
+        { "type": "text", "id": "texto", "label": "Depoimento", "info": "Use apenas depoimentos reais de clientes." },
+        { "type": "text", "id": "autor", "label": "Nome" },
+        { "type": "text", "id": "detalhe", "label": "Detalhe", "info": "Ex.: cidade ou compra verificada." }
+      ]
+    },
+    {
+      "type": "acordeao",
+      "name": "Accordion",
+      "settings": [
+        { "type": "text", "id": "titulo", "default": "Información de envío", "label": "Título" },
+        { "type": "richtext", "id": "conteudo", "default": "<p>Escribe aquí el contenido de esta sección.</p>", "label": "Conteúdo" }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Liquid personalizado",
+      "settings": [
+        { "type": "liquid", "id": "custom_liquid", "label": "Código Liquid" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Produto · Principal",
+      "blocks": [
+        { "type": "etiquetas" },
+        { "type": "title" },
+        { "type": "avaliacao" },
+        { "type": "resumo" },
+        { "type": "price" },
+        { "type": "beneficios" },
+        { "type": "variant_picker" },
+        { "type": "quantity" },
+        { "type": "entrega" },
+        { "type": "buy_buttons" },
+        { "type": "depoimento" }
+      ]
+    }
+  ]
+}
+{% endschema %}

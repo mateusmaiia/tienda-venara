@@ -2,9 +2,16 @@
   "type": "header",
   "name": "t:section_groups.header.name",
   "sections": {
+    "barra_anuncio": {
+      "type": "barra-anuncio",
+      "blocks": {
+        "m1": { "type": "mensagem", "settings": { "texto": "Envío gratis a todo el país" } }
+      },
+      "block_order": ["m1"]
+    },
     "nav": {
       "type": "nav"
     }
   },
-  "order": ["nav"]
+  "order": ["barra_anuncio", "nav"]
 }

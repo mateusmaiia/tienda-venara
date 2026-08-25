@@ -1,0 +1,112 @@
+{%- comment -%}
+  ============================================================
+  PRODUTO · FAQ — perguntas frequentes
+  ============================================================
+
+  O QUE FAZ:
+  Lista de perguntas em accordion. Cada pergunta e um block com
+  titulo e resposta em richtext.
+
+  ONDE E USADA:
+  templates/product.venara.json, antes da garantia.
+
+  PRINCIPAIS PARTES:
+  - <details>/<summary> nativos do HTML: abrem e fecham SEM
+    JavaScript, sao acessiveis por teclado e continuam funcionando
+    se o JS falhar.
+  - JSON-LD FAQPage opcional (setting json_ld) para rich snippets.
+
+  OBSERVACOES:
+  Se ativar o JSON-LD, so publique perguntas e respostas que
+  realmente aparecem na pagina — e exigencia do Google.
+{%- endcomment -%}
+
+<section class="pv-section pv-section--{{ section.settings.esquema }} pv-section--pad-{{ section.settings.espacamento }}">
+  <div class="pv-wrap">
+    {%- if section.settings.titulo != blank -%}
+      <div class="pv-section__head pv-section__head--center">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="pv-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        <h2 class="pv-section__title">{{ section.settings.titulo | escape }}</h2>
+        {%- if section.settings.texto != blank -%}
+          <div class="pv-section__sub rte">{{ section.settings.texto }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="pv-faq">
+        {%- for block in section.blocks -%}
+          <details class="pv-faq__item" {{ block.shopify_attributes }}>
+            <summary>
+              {{ block.settings.pergunta | escape }}
+              {% render 'icon', name: 'chevron' %}
+            </summary>
+            <div class="pv-faq__corpo rte">{{ block.settings.resposta }}</div>
+          </details>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- if section.settings.json_ld and section.blocks.size > 0 -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {%- for block in section.blocks -%}
+          {
+            "@type": "Question",
+            "name": {{ block.settings.pergunta | json }},
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": {{ block.settings.resposta | strip_html | json }}
+            }
+          }{%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Produto · FAQ",
+  "tag": "section",
+  "class": "section-produto-faq",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Etiqueta acima do título" },
+    { "type": "text", "id": "titulo", "default": "Preguntas frecuentes", "label": "Título" },
+    { "type": "richtext", "id": "texto", "label": "Texto" },
+    { "type": "checkbox", "id": "json_ld", "default": true, "label": "Publicar dados estruturados de FAQ", "info": "Ajuda o Google a mostrar as perguntas no resultado de busca." },
+    { "type": "header", "content": "Aparência" },
+    {
+      "type": "select", "id": "esquema", "label": "Fundo", "default": "black",
+      "options": [
+        { "value": "light", "label": "Claro" }, { "value": "contrast", "label": "Contraste" },
+        { "value": "cream", "label": "Bege" }, { "value": "dark", "label": "Escuro" }, { "value": "black", "label": "Preto" }
+      ]
+    },
+    {
+      "type": "select", "id": "espacamento", "label": "Espaçamento vertical", "default": "m",
+      "options": [{ "value": "s", "label": "Pequeno" }, { "value": "m", "label": "Médio" }, { "value": "l", "label": "Grande" }]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "pergunta",
+      "name": "Pergunta",
+      "settings": [
+        { "type": "text", "id": "pergunta", "default": "¿Escribe aquí una pregunta frecuente?", "label": "Pergunta" },
+        { "type": "richtext", "id": "resposta", "default": "<p>Escribe aquí la respuesta.</p>", "label": "Resposta" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Produto · FAQ", "blocks": [{ "type": "pergunta" }, { "type": "pergunta" }, { "type": "pergunta" }, { "type": "pergunta" }] }
+  ]
+}
+{% endschema %}

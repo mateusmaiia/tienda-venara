@@ -1,0 +1,43 @@
+{%- comment -%}
+  ============================================================
+  estrelas — nota em estrelas reutilizavel
+  ============================================================
+
+  O QUE FAZ:
+  Renderiza uma linha de 5 estrelas (cheias ou vazias) a partir de
+  uma nota numerica. Usa os icones 'star' e 'star-vazia' do snippet
+  'icon', entao herda a cor definida no CSS (.pv-estrelas).
+
+  COMO USAR:
+  {% render 'estrelas', nota: 5 %}
+  {% render 'estrelas', nota: 4, tamanho: 'g', rotulo: '4.8 de 5' %}
+
+  PARAMETROS:
+  - nota (number): 0 a 5. Padrao 5.
+  - tamanho (string): 'g' para estrelas maiores. Opcional.
+  - rotulo (string): texto acessivel alternativo. Opcional.
+
+  OBSERVACOES:
+  Arredonda para o inteiro mais proximo — nao existe meia estrela
+  nesta versao. Nao inventa nota nenhuma: quem chama passa o valor.
+{%- endcomment -%}
+{%- liquid
+  assign nota_num = nota | default: 5 | plus: 0
+  assign cheias = nota_num | round
+  if cheias > 5
+    assign cheias = 5
+  endif
+  if cheias < 0
+    assign cheias = 0
+  endif
+  assign texto = rotulo | default: nota_num
+-%}
+<span class="pv-estrelas {% if tamanho == 'g' %}pv-estrelas--g{% endif %}" role="img" aria-label="{{ texto }}">
+  {%- for i in (1..5) -%}
+    {%- if forloop.index <= cheias -%}
+      {% render 'icon', name: 'star' %}
+    {%- else -%}
+      {% render 'icon', name: 'star-vazia' %}
+    {%- endif -%}
+  {%- endfor -%}
+</span>

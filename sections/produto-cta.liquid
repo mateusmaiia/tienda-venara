@@ -1,0 +1,71 @@
+{%- comment -%}
+  ============================================================
+  PRODUTO · CTA — chamada para compra
+  ============================================================
+
+  O QUE FAZ:
+  Chamada para acao em dois formatos: 'faixa' (barra fina colorida
+  atravessando a pagina, usada no meio do conteudo) e 'bloco'
+  (area com titulo grande e botao, usada no fim da pagina).
+
+  ONDE E USADA:
+  templates/product.venara.json, duas vezes — CTA intermediario e
+  CTA final.
+
+  OBSERVACOES:
+  - O link padrao e a ancora #comprar, que leva ao bloco de compra
+    do hero. Nao duplica formulario nem logica de carrinho.
+  - Como o botao aponta para o form real, nao ha risco de criar um
+    segundo caminho de checkout desalinhado com a variante escolhida.
+{%- endcomment -%}
+
+<section class="pv-section pv-cta pv-cta--{{ section.settings.formato }} {% if section.settings.formato == 'bloco' %}pv-section--{{ section.settings.esquema }} pv-section--pad-{{ section.settings.espacamento }}{% else %}pv-section--pad-none{% endif %}">
+  <div class="pv-wrap">
+    <div class="pv-cta__inner">
+      {%- if section.settings.titulo != blank -%}
+        <p class="pv-cta__titulo">{{ section.settings.titulo | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.texto != blank and section.settings.formato == 'bloco' -%}
+        <div class="pv-section__sub rte">{{ section.settings.texto }}</div>
+      {%- endif -%}
+
+      {%- if section.settings.botao_texto != blank -%}
+        <a href="{{ section.settings.botao_link | default: '#comprar' }}" class="pv-btn pv-btn--cta">
+          {{ section.settings.botao_texto | escape }}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Produto · CTA",
+  "tag": "section",
+  "class": "section-produto-cta",
+  "settings": [
+    {
+      "type": "select", "id": "formato", "label": "Formato", "default": "faixa",
+      "options": [{ "value": "faixa", "label": "Faixa fina (meio da página)" }, { "value": "bloco", "label": "Bloco grande (fim da página)" }]
+    },
+    { "type": "text", "id": "titulo", "default": "Empieza a limpiar sin esfuerzo hoy mismo", "label": "Título" },
+    { "type": "richtext", "id": "texto", "label": "Texto de apoio", "info": "Só aparece no formato Bloco grande." },
+    { "type": "text", "id": "botao_texto", "default": "Quiero el mío", "label": "Texto do botão" },
+    { "type": "url", "id": "botao_link", "label": "Link do botão", "info": "Deixe vazio para levar ao bloco de compra do topo da página." },
+    { "type": "header", "content": "Aparência (só no formato Bloco grande)" },
+    {
+      "type": "select", "id": "esquema", "label": "Fundo", "default": "contrast",
+      "options": [
+        { "value": "light", "label": "Claro" }, { "value": "contrast", "label": "Contraste" },
+        { "value": "cream", "label": "Bege" }, { "value": "dark", "label": "Escuro" }, { "value": "black", "label": "Preto" }
+      ]
+    },
+    {
+      "type": "select", "id": "espacamento", "label": "Espaçamento vertical", "default": "m",
+      "options": [{ "value": "s", "label": "Pequeno" }, { "value": "m", "label": "Médio" }, { "value": "l", "label": "Grande" }]
+    }
+  ],
+  "presets": [{ "name": "Produto · CTA" }]
+}
+{% endschema %}

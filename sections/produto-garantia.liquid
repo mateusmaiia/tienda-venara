@@ -1,0 +1,109 @@
+{%- comment -%}
+  ============================================================
+  PRODUTO · GARANTIA — bloco de reducao de risco
+  ============================================================
+
+  O QUE FAZ:
+  Faixa estreita e centrada com icone, titulo, texto e ate 3
+  selos curtos (ex.: 12 meses de garantia, devolucao em 30 dias,
+  suporte por WhatsApp).
+
+  ONDE E USADA:
+  templates/product.venara.json, entre o FAQ e as avaliacoes.
+
+  OBSERVACOES:
+  - O icone pode vir da biblioteca do tema (snippet 'icon') ou de
+    uma imagem propria (selo de garantia da marca).
+  - Escreva aqui apenas a politica que voce realmente pratica: o
+    texto vira compromisso de venda.
+{%- endcomment -%}
+
+<section class="pv-section pv-section--{{ section.settings.esquema }} pv-section--pad-{{ section.settings.espacamento }} pv-garantia">
+  <div class="pv-wrap">
+    <div class="pv-garantia__caixa">
+      <span class="pv-garantia__icone">
+        {%- if section.settings.imagem != blank -%}
+          {{
+            section.settings.imagem
+            | image_url: width: 160
+            | image_tag: loading: 'lazy', widths: '80, 160', sizes: '64px', alt: section.settings.titulo | escape
+          }}
+        {%- else -%}
+          {% render 'icon', name: section.settings.icone %}
+        {%- endif -%}
+      </span>
+
+      {%- if section.settings.titulo != blank -%}
+        <h2 class="pv-section__title">{{ section.settings.titulo | escape }}</h2>
+      {%- endif -%}
+
+      {%- if section.settings.texto != blank -%}
+        <div class="pv-garantia__texto rte">{{ section.settings.texto }}</div>
+      {%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <div class="pv-garantia__itens">
+          {%- for block in section.blocks -%}
+            <span class="pv-garantia__item" {{ block.shopify_attributes }}>
+              {% render 'icon', name: block.settings.icone %}
+              {{ block.settings.texto | escape }}
+            </span>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Produto · Garantia",
+  "tag": "section",
+  "class": "section-produto-garantia",
+  "settings": [
+    {
+      "type": "select", "id": "icone", "label": "Ícone", "default": "shield",
+      "options": [
+        { "value": "shield", "label": "Escudo" }, { "value": "retorno", "label": "Devolução" }, { "value": "check-circle", "label": "Check" },
+        { "value": "lock", "label": "Cadeado" }, { "value": "suporte", "label": "Suporte" }, { "value": "faisca", "label": "Faísca" }
+      ]
+    },
+    { "type": "image_picker", "id": "imagem", "label": "Ou uma imagem de selo", "info": "400 × 400 px. Substitui o ícone acima." },
+    { "type": "text", "id": "titulo", "default": "Pruébalo sin riesgo", "label": "Título" },
+    { "type": "richtext", "id": "texto", "default": "<p>Describe aquí tu política real de garantía y devolución.</p>", "label": "Texto" },
+    { "type": "header", "content": "Aparência" },
+    {
+      "type": "select", "id": "esquema", "label": "Fundo", "default": "cream",
+      "options": [
+        { "value": "light", "label": "Claro" }, { "value": "contrast", "label": "Contraste" },
+        { "value": "cream", "label": "Bege" }, { "value": "dark", "label": "Escuro" }, { "value": "black", "label": "Preto" }
+      ]
+    },
+    {
+      "type": "select", "id": "espacamento", "label": "Espaçamento vertical", "default": "m",
+      "options": [{ "value": "s", "label": "Pequeno" }, { "value": "m", "label": "Médio" }, { "value": "l", "label": "Grande" }]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "selo",
+      "name": "Selo",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "select", "id": "icone", "label": "Ícone", "default": "check-circle",
+          "options": [
+            { "value": "check-circle", "label": "Check" }, { "value": "shield", "label": "Escudo" }, { "value": "retorno", "label": "Devolução" },
+            { "value": "clock", "label": "Relógio" }, { "value": "suporte", "label": "Suporte" }, { "value": "truck", "label": "Caminhão" },
+            { "value": "lock", "label": "Cadeado" }, { "value": "cartao", "label": "Cartão" }
+          ]
+        },
+        { "type": "text", "id": "texto", "default": "Garantía de 12 meses", "label": "Texto" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Produto · Garantia", "blocks": [{ "type": "selo" }, { "type": "selo" }, { "type": "selo" }] }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,90 @@
+{%- comment -%}
+  ============================================================
+  PRODUTO · ESPECIFICACOES — ficha tecnica em duas colunas
+  ============================================================
+
+  O QUE FAZ:
+  Lista de pares "rotulo / valor" (potencia, capacidade, peso,
+  voltagem...) distribuidos em duas colunas no desktop e uma no
+  mobile. Cada linha e um block, entao a ficha e montada pelo
+  editor sem tocar em codigo.
+
+  ONDE E USADA:
+  templates/product.venara.json, depois dos beneficios detalhados.
+
+  OBSERVACOES:
+  - Nao inventa especificacao nenhuma: os defaults sao rotulos
+    genericos que voce substitui pelos dados reais do produto.
+  - Se quiser alimentar por metafield no futuro, o ponto de
+    troca e o {{ block.settings.valor }}.
+{%- endcomment -%}
+
+<section class="pv-section pv-section--{{ section.settings.esquema }} pv-section--pad-{{ section.settings.espacamento }}">
+  <div class="pv-wrap pv-wrap--narrow">
+    {%- if section.settings.titulo != blank -%}
+      <div class="pv-section__head pv-section__head--center">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="pv-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        <h2 class="pv-section__title">{{ section.settings.titulo | escape }}</h2>
+        {%- if section.settings.texto != blank -%}
+          <div class="pv-section__sub rte">{{ section.settings.texto }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <dl class="pv-specs">
+        {%- for block in section.blocks -%}
+          <div class="pv-specs__linha" {{ block.shopify_attributes }}>
+            <dt class="pv-specs__label">{{ block.settings.rotulo | escape }}</dt>
+            <dd class="pv-specs__valor">{{ block.settings.valor | escape }}</dd>
+          </div>
+        {%- endfor -%}
+      </dl>
+    {%- endif -%}
+
+    {%- if section.settings.nota != blank -%}
+      <p class="pv-specs__nota">{{ section.settings.nota | escape }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Produto · Especificações",
+  "tag": "section",
+  "class": "section-produto-especificacoes",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Etiqueta acima do título" },
+    { "type": "text", "id": "titulo", "default": "Especificaciones", "label": "Título" },
+    { "type": "richtext", "id": "texto", "label": "Texto" },
+    { "type": "text", "id": "nota", "label": "Nota de rodapé", "info": "Ex.: medidas aproximadas." },
+    { "type": "header", "content": "Aparência" },
+    {
+      "type": "select", "id": "esquema", "label": "Fundo", "default": "contrast",
+      "options": [
+        { "value": "light", "label": "Claro" }, { "value": "contrast", "label": "Contraste" },
+        { "value": "cream", "label": "Bege" }, { "value": "dark", "label": "Escuro" }, { "value": "black", "label": "Preto" }
+      ]
+    },
+    {
+      "type": "select", "id": "espacamento", "label": "Espaçamento vertical", "default": "m",
+      "options": [{ "value": "s", "label": "Pequeno" }, { "value": "m", "label": "Médio" }, { "value": "l", "label": "Grande" }]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "linha",
+      "name": "Especificação",
+      "settings": [
+        { "type": "text", "id": "rotulo", "default": "Característica", "label": "Rótulo" },
+        { "type": "text", "id": "valor", "default": "Valor", "label": "Valor" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Produto · Especificações", "blocks": [{ "type": "linha" }, { "type": "linha" }, { "type": "linha" }, { "type": "linha" }] }
+  ]
+}
+{% endschema %}

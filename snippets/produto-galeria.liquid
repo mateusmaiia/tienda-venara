@@ -1,0 +1,147 @@
+{%- comment -%}
+  ============================================================
+  produto-galeria — galeria com imagem principal + miniaturas
+  ============================================================
+
+  O QUE FAZ:
+  Renderiza a midia do produto em formato "palco + miniaturas":
+  todas as midias sao impressas no palco, mas so a ativa fica
+  visivel (.is-ativo). As miniaturas trocam a ativa via
+  assets/produto.js.
+
+  COMO USAR:
+  {% render 'produto-galeria', produto: product, section_id: section.id,
+     mostrar_selo: true, texto_tag: 'Mais vendido' %}
+
+  PARAMETROS:
+  - produto: objeto product (obrigatorio).
+  - section_id: id da section, usado nos ids de elemento.
+  - mostrar_selo (bool): mostra o circulo de % de desconto,
+    calculado a partir do compare_at_price REAL do produto.
+  - texto_tag (string): etiqueta opcional no canto superior.
+  - proporcao: '4-5' (padrao), '1-1' ou 'livre'.
+
+  OBSERVACOES:
+  - Mantem o id "ProductMedia-{{ section_id }}" e o atributo
+    data-media-id porque snippets/product-variant-selection.liquid
+    (nao modificado) procura exatamente por eles.
+  - Sem imagem cadastrada, cai no placeholder_svg_tag do Shopify:
+    o layout fica correto mesmo com a loja vazia.
+  - A primeira midia carrega com fetchpriority alta (e o LCP);
+    as demais sao lazy.
+{%- endcomment -%}
+{%- liquid
+  assign midias = produto.media
+  assign prop = proporcao | default: '4-5'
+  assign classe_prop = ''
+  if prop == 'livre'
+    assign classe_prop = 'pv-galeria__slide--livre'
+  endif
+
+  assign variante_atual = produto.selected_or_first_available_variant
+  assign midia_ativa_id = variante_atual.featured_media.id | default: produto.featured_media.id
+
+  assign desconto = 0
+  if produto.compare_at_price_max > produto.price
+    assign diferenca = produto.compare_at_price_max | minus: produto.price | times: 100.0
+    assign desconto = diferenca | divided_by: produto.compare_at_price_max | round
+  endif
+-%}
+
+<div class="pv-galeria" data-pv-galeria>
+  <div class="pv-galeria__palco" id="ProductMedia-{{ section_id }}">
+    {%- if texto_tag != blank -%}
+      <span class="pv-galeria__tag">{{ texto_tag | escape }}</span>
+    {%- endif -%}
+
+    {%- if mostrar_selo and desconto > 0 -%}
+      <span class="pv-galeria__selo">
+        <strong>{{ desconto }}%</strong>
+        <span>{{ 'products.product.on_sale' | t }}</span>
+      </span>
+    {%- endif -%}
+
+    {%- if midias.size > 0 -%}
+      {%- for media in midias -%}
+        {%- liquid
+          assign ativo = false
+          if media.id == midia_ativa_id
+            assign ativo = true
+          elsif midia_ativa_id == blank and forloop.first
+            assign ativo = true
+          endif
+
+          assign carregamento = 'lazy'
+          assign prioridade = 'auto'
+          if forloop.first
+            assign carregamento = 'eager'
+            assign prioridade = 'high'
+          endif
+        -%}
+        <div
+          class="pv-galeria__slide {{ classe_prop }}{% if ativo %} is-ativo{% endif %}"
+          data-media-id="{{ media.id }}"
+        >
+          {%- case media.media_type -%}
+            {%- when 'image' -%}
+              {{
+                media
+                | image_url: width: 1600
+                | image_tag:
+                  loading: carregamento,
+                  fetchpriority: prioridade,
+                  sizes: '(min-width: 990px) 55vw, 100vw',
+                  widths: '400, 600, 800, 1000, 1200, 1600',
+                  alt: media.alt | default: produto.title | escape
+              }}
+            {%- when 'external_video' -%}
+              {{ media | external_video_tag }}
+            {%- when 'video' -%}
+              {{ media | video_tag: controls: true, image_size: '1600x' }}
+            {%- when 'model' -%}
+              {{ media | model_viewer_tag }}
+            {%- else -%}
+              {{ media | media_tag }}
+          {%- endcase -%}
+        </div>
+      {%- endfor -%}
+    {%- else -%}
+      <div class="pv-galeria__slide is-ativo" data-media-id="0">
+        {{ 'product-1' | placeholder_svg_tag: 'pv-ph' }}
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- if midias.size > 1 -%}
+    <div class="pv-galeria__miniaturas" role="tablist" aria-label="{{ 'products.product.media.gallery_viewer' | t }}">
+      {%- for media in midias -%}
+        {%- liquid
+          assign ativo = false
+          if media.id == midia_ativa_id
+            assign ativo = true
+          elsif midia_ativa_id == blank and forloop.first
+            assign ativo = true
+          endif
+        -%}
+        <button
+          type="button"
+          class="pv-galeria__mini{% if ativo %} is-ativo{% endif %}"
+          data-media-id="{{ media.id }}"
+          role="tab"
+          aria-selected="{{ ativo }}"
+          aria-label="{{ 'products.product.media.load_image' | t: index: forloop.index }}"
+        >
+          {{
+            media.preview_image
+            | image_url: width: 200
+            | image_tag:
+              loading: 'lazy',
+              widths: '100, 160, 200',
+              sizes: '80px',
+              alt: ''
+          }}
+        </button>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</div>

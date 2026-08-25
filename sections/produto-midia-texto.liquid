@@ -1,0 +1,123 @@
+{%- comment -%}
+  ============================================================
+  PRODUTO · MIDIA + TEXTO — bloco alternado imagem/texto
+  ============================================================
+
+  O QUE FAZ:
+  Duas colunas: uma imagem e um bloco de texto (etiqueta, titulo,
+  paragrafo, lista de itens e botao opcional). O lado da imagem e
+  configuravel, o que permite alternar esquerda/direita ao longo
+  da pagina usando SEMPRE este mesmo arquivo.
+
+  ONDE E USADA:
+  templates/product.venara.json, 3 vezes (problema, funcionamento
+  e beneficio principal), cada uma com settings diferentes.
+
+  OBSERVACOES:
+  - No mobile a imagem vai sempre para cima, independente do lado
+    escolhido no desktop.
+  - Sem imagem, mostra placeholder no aspect-ratio final.
+{%- endcomment -%}
+
+<section class="pv-section pv-section--{{ section.settings.esquema }} pv-section--pad-{{ section.settings.espacamento }} pv-midiatexto pv-midiatexto--img-{{ section.settings.lado_imagem }}">
+  <div class="pv-wrap">
+    <div class="pv-midiatexto__grid">
+
+      <figure class="pv-midiatexto__media pv-midiatexto__media--{{ section.settings.proporcao }}">
+        {%- if section.settings.imagem != blank -%}
+          {{
+            section.settings.imagem
+            | image_url: width: 1600
+            | image_tag:
+              loading: 'lazy',
+              widths: '500, 700, 900, 1200, 1600',
+              sizes: '(min-width: 990px) 50vw, 100vw',
+              alt: section.settings.alt | escape
+          }}
+        {%- else -%}
+          {{ 'detailed-apparel-1' | placeholder_svg_tag: 'pv-ph' }}
+        {%- endif -%}
+      </figure>
+
+      <div class="pv-midiatexto__texto">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="pv-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+
+        {%- if section.settings.titulo != blank -%}
+          <h2 class="pv-section__title">{{ section.settings.titulo | escape }}</h2>
+        {%- endif -%}
+
+        {%- if section.settings.texto != blank -%}
+          <div class="pv-section__sub rte">{{ section.settings.texto }}</div>
+        {%- endif -%}
+
+        {%- if section.blocks.size > 0 -%}
+          <div class="pv-midiatexto__lista pv-beneficios">
+            <ul>
+              {%- for block in section.blocks -%}
+                <li {{ block.shopify_attributes }}>{{ block.settings.texto | escape }}</li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.botao_texto != blank -%}
+          <div class="pv-midiatexto__cta">
+            <a href="{{ section.settings.botao_link | default: '#comprar' }}" class="pv-btn pv-btn--cta">
+              {{ section.settings.botao_texto | escape }}
+            </a>
+          </div>
+        {%- endif -%}
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Produto · Mídia + texto",
+  "tag": "section",
+  "class": "section-produto-midia-texto",
+  "settings": [
+    { "type": "image_picker", "id": "imagem", "label": "Imagem", "info": "Recomendado: 1600 × 1200 px (4:3)." },
+    { "type": "text", "id": "alt", "label": "Texto alternativo" },
+    {
+      "type": "select", "id": "lado_imagem", "label": "Imagem no desktop", "default": "esq",
+      "options": [{ "value": "esq", "label": "À esquerda" }, { "value": "dir", "label": "À direita" }]
+    },
+    {
+      "type": "select", "id": "proporcao", "label": "Proporção da imagem", "default": "43",
+      "options": [{ "value": "43", "label": "Horizontal 4:3" }, { "value": "11", "label": "Quadrada 1:1" }, { "value": "45", "label": "Vertical 4:5" }]
+    },
+    { "type": "header", "content": "Texto" },
+    { "type": "text", "id": "eyebrow", "label": "Etiqueta acima do título" },
+    { "type": "text", "id": "titulo", "default": "El problema que este producto resuelve", "label": "Título" },
+    { "type": "richtext", "id": "texto", "default": "<p>Explica en dos o tres frases la situación que tu cliente vive hoy y cómo cambia con este producto.</p>", "label": "Texto" },
+    { "type": "header", "content": "Botão (opcional)" },
+    { "type": "text", "id": "botao_texto", "label": "Texto do botão" },
+    { "type": "url", "id": "botao_link", "label": "Link do botão", "info": "Deixe vazio para levar ao bloco de compra do topo da página." },
+    { "type": "header", "content": "Aparência" },
+    {
+      "type": "select", "id": "esquema", "label": "Fundo", "default": "light",
+      "options": [
+        { "value": "light", "label": "Claro" }, { "value": "contrast", "label": "Contraste" },
+        { "value": "cream", "label": "Bege" }, { "value": "dark", "label": "Escuro" }, { "value": "black", "label": "Preto" }
+      ]
+    },
+    {
+      "type": "select", "id": "espacamento", "label": "Espaçamento vertical", "default": "m",
+      "options": [{ "value": "s", "label": "Pequeno" }, { "value": "m", "label": "Médio" }, { "value": "l", "label": "Grande" }]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item da lista",
+      "settings": [{ "type": "text", "id": "texto", "default": "Un beneficio concreto", "label": "Texto" }]
+    }
+  ],
+  "presets": [{ "name": "Produto · Mídia + texto" }]
+}
+{% endschema %}

@@ -1,0 +1,108 @@
+{%- comment -%}
+  ============================================================
+  PRODUTO · LISTA DE RECURSOS — miniatura + titulo + texto
+  ============================================================
+
+  O QUE FAZ:
+  Lista de itens em linha: uma miniatura quadrada a esquerda e o
+  titulo/descricao a direita. Formato bom para detalhes tecnicos e
+  argumentos de seguranca, onde a imagem e um apoio e nao a estrela.
+
+  ONDE E USADA:
+  templates/product.venara.json, 2 vezes (seguranca para a familia
+  e beneficios detalhados).
+
+  OBSERVACOES:
+  - Em 2 colunas no desktop, vira 1 coluna abaixo de 990px.
+  - A miniatura e opcional: sem imagem, mostra o placeholder.
+{%- endcomment -%}
+
+<section class="pv-section pv-section--{{ section.settings.esquema }} pv-section--pad-{{ section.settings.espacamento }}">
+  <div class="pv-wrap">
+    {%- if section.settings.titulo != blank or section.settings.texto != blank -%}
+      <div class="pv-section__head {% if section.settings.alinhamento == 'centro' %}pv-section__head--center{% endif %}">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="pv-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.titulo != blank -%}
+          <h2 class="pv-section__title">{{ section.settings.titulo | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.texto != blank -%}
+          <div class="pv-section__sub rte">{{ section.settings.texto }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="pv-recursos {% if section.settings.colunas == 2 %}pv-recursos--2col{% endif %}">
+        {%- for block in section.blocks -%}
+          <article class="pv-recurso" {{ block.shopify_attributes }}>
+            <figure class="pv-recurso__media">
+              {%- if block.settings.imagem != blank -%}
+                {{
+                  block.settings.imagem
+                  | image_url: width: 400
+                  | image_tag: loading: 'lazy', widths: '150, 250, 400', sizes: '92px', alt: block.settings.titulo | escape
+                }}
+              {%- else -%}
+                {{ 'product-4' | placeholder_svg_tag: 'pv-ph' }}
+              {%- endif -%}
+            </figure>
+            <div>
+              {%- if block.settings.titulo != blank -%}
+                <h3 class="pv-recurso__titulo">{{ block.settings.titulo | escape }}</h3>
+              {%- endif -%}
+              {%- if block.settings.texto != blank -%}
+                <p class="pv-recurso__texto">{{ block.settings.texto | escape }}</p>
+              {%- endif -%}
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Produto · Lista de recursos",
+  "tag": "section",
+  "class": "section-produto-lista-recursos",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Etiqueta acima do título" },
+    { "type": "text", "id": "titulo", "default": "Seguro para toda la familia", "label": "Título" },
+    { "type": "richtext", "id": "texto", "label": "Texto" },
+    {
+      "type": "select", "id": "alinhamento", "label": "Alinhamento do cabeçalho", "default": "centro",
+      "options": [{ "value": "esq", "label": "À esquerda" }, { "value": "centro", "label": "Centralizado" }]
+    },
+    { "type": "range", "id": "colunas", "min": 1, "max": 2, "step": 1, "default": 1, "label": "Colunas no desktop" },
+    { "type": "header", "content": "Aparência" },
+    {
+      "type": "select", "id": "esquema", "label": "Fundo", "default": "light",
+      "options": [
+        { "value": "light", "label": "Claro" }, { "value": "contrast", "label": "Contraste" },
+        { "value": "cream", "label": "Bege" }, { "value": "dark", "label": "Escuro" }, { "value": "black", "label": "Preto" }
+      ]
+    },
+    {
+      "type": "select", "id": "espacamento", "label": "Espaçamento vertical", "default": "m",
+      "options": [{ "value": "s", "label": "Pequeno" }, { "value": "m", "label": "Médio" }, { "value": "l", "label": "Grande" }]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "recurso",
+      "name": "Recurso",
+      "settings": [
+        { "type": "image_picker", "id": "imagem", "label": "Miniatura", "info": "600 × 600 px, quadrada." },
+        { "type": "text", "id": "titulo", "default": "Característica técnica", "label": "Título" },
+        { "type": "text", "id": "texto", "label": "Descrição" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Produto · Lista de recursos", "blocks": [{ "type": "recurso" }, { "type": "recurso" }, { "type": "recurso" }] }
+  ]
+}
+{% endschema %}
