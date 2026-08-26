@@ -22,7 +22,7 @@
 {%- endcomment -%}
 
 <section class="pv-section pv-section--{{ section.settings.esquema }} pv-section--pad-{{ section.settings.espacamento }}">
-  <div class="pv-wrap">
+  <div class="pv-wrap pv-wrap--narrow">
     {%- if section.settings.titulo != blank -%}
       <div class="pv-section__head pv-section__head--center">
         {%- if section.settings.eyebrow != blank -%}
@@ -40,8 +40,9 @@
         {%- for block in section.blocks -%}
           <details class="pv-faq__item" {{ block.shopify_attributes }}>
             <summary>
-              {{ block.settings.pergunta | escape }}
-              {% render 'icon', name: 'chevron' %}
+              <span class="pv-faq__ico">{% render 'icon', name: 'check-circle' %}</span>
+              <span class="pv-faq__txt">{{ block.settings.pergunta | escape }}</span>
+              <span class="pv-faq__seta">{% render 'icon', name: 'chevron' %}</span>
             </summary>
             <div class="pv-faq__corpo rte">{{ block.settings.resposta }}</div>
           </details>

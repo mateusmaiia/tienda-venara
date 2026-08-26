@@ -23,7 +23,13 @@
   <div class="pv-wrap">
     <div class="pv-cta__inner">
       {%- if section.settings.titulo != blank -%}
-        <p class="pv-cta__titulo">{{ section.settings.titulo | escape }}</p>
+        <p class="pv-cta__titulo">
+          {%- if section.settings.formato == 'faixa' -%}
+            <a class="pv-cta__link" href="{{ section.settings.botao_link | default: '#comprar' }}">{{ section.settings.titulo | escape }}</a>
+          {%- else -%}
+            {{ section.settings.titulo | escape }}
+          {%- endif -%}
+        </p>
       {%- endif -%}
 
       {%- if section.settings.texto != blank and section.settings.formato == 'bloco' -%}

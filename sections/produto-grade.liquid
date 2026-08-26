@@ -43,7 +43,7 @@
         style="--pv-cols: {{ section.settings.colunas }};"
       >
         {%- for block in section.blocks -%}
-          <article class="pv-card pv-card--{{ section.settings.proporcao }} {% if section.settings.estilo_card == 'nu' %}pv-card--nu{% endif %}" {{ block.shopify_attributes }}>
+          <article class="pv-card pv-card--{{ section.settings.proporcao }} pv-card--{{ section.settings.estilo_card }}" {{ block.shopify_attributes }}>
             <figure class="pv-card__media">
               {%- if block.settings.imagem != blank -%}
                 {{
@@ -102,7 +102,11 @@
     },
     {
       "type": "select", "id": "estilo_card", "label": "Estilo do card", "default": "caixa",
-      "options": [{ "value": "caixa", "label": "Com fundo" }, { "value": "nu", "label": "Sem fundo, texto centralizado" }]
+      "options": [
+        { "value": "caixa", "label": "Com fundo" },
+        { "value": "nu", "label": "Sem fundo, texto abaixo" },
+        { "value": "rotulo", "label": "Etiqueta sobre a imagem" }
+      ]
     },
     { "type": "header", "content": "Aparência" },
     {

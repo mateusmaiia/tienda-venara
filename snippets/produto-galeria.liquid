@@ -19,6 +19,8 @@
   - mostrar_selo (bool): mostra o circulo de % de desconto,
     calculado a partir do compare_at_price REAL do produto.
   - texto_tag (string): etiqueta opcional no canto superior.
+  - selos (bool) + selo_N_icone / selo_N_texto (N = 1..3): faixa de
+    confianca desenhada SOBRE o rodape da imagem, como na referencia.
   - proporcao: 'livre' (padrao, proporcao original sem corte),
     '4-5' ou '1-1' (caixa fixa, mas com contain: tambem sem corte).
 
@@ -60,8 +62,8 @@
 
     {%- if mostrar_selo and desconto > 0 -%}
       <span class="pv-galeria__selo">
-        <strong>{{ desconto }}%</strong>
-        <span>{{ 'products.product.on_sale' | t }}</span>
+        <strong>{{ desconto }}%<br>OFF</strong>
+        {%- if texto_selo != blank -%}<em>{{ texto_selo | escape }}</em>{%- endif -%}
       </span>
     {%- endif -%}
 
@@ -112,6 +114,32 @@
     {%- else -%}
       <div class="pv-galeria__slide is-ativo" data-media-id="0">
         {{ 'product-1' | placeholder_svg_tag: 'pv-ph' }}
+      </div>
+    {%- endif -%}
+
+    {%- if selos -%}
+      <div class="pv-galeria__selos">
+        {%- for i in (1..3) -%}
+          {%- liquid
+            case i
+              when 1
+                assign s_ico = selo_1_icone
+                assign s_txt = selo_1_texto
+              when 2
+                assign s_ico = selo_2_icone
+                assign s_txt = selo_2_texto
+              when 3
+                assign s_ico = selo_3_icone
+                assign s_txt = selo_3_texto
+            endcase
+          -%}
+          {%- if s_txt != blank -%}
+            <span class="pv-galeria__selo-item">
+              {% render 'icon', name: s_ico %}
+              <span>{{ s_txt | escape }}</span>
+            </span>
+          {%- endif -%}
+        {%- endfor -%}
       </div>
     {%- endif -%}
   </div>

@@ -43,6 +43,11 @@
     de product.price / compare_at_price reais.
 {%- endcomment -%}
 
+{%- if section.settings.carregar_poppins -%}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+{%- endif -%}
 {{ 'produto.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'produto.js' | asset_url }}" defer="defer"></script>
 
@@ -78,35 +83,17 @@
           produto: product,
           section_id: section.id,
           mostrar_selo: section.settings.mostrar_selo_desconto,
+          texto_selo: section.settings.texto_selo_desconto,
           texto_tag: section.settings.etiqueta_galeria,
-          proporcao: section.settings.proporcao_galeria
+          proporcao: section.settings.proporcao_galeria,
+          selos: section.settings.mostrar_selos,
+          selo_1_icone: section.settings.selo_1_icone,
+          selo_1_texto: section.settings.selo_1_texto,
+          selo_2_icone: section.settings.selo_2_icone,
+          selo_2_texto: section.settings.selo_2_texto,
+          selo_3_icone: section.settings.selo_3_icone,
+          selo_3_texto: section.settings.selo_3_texto
         %}
-
-        {%- if section.settings.mostrar_selos -%}
-          <div class="pv-selos">
-            {%- for i in (1..3) -%}
-              {%- liquid
-                case i
-                  when 1
-                    assign selo_icone = section.settings.selo_1_icone
-                    assign selo_texto = section.settings.selo_1_texto
-                  when 2
-                    assign selo_icone = section.settings.selo_2_icone
-                    assign selo_texto = section.settings.selo_2_texto
-                  when 3
-                    assign selo_icone = section.settings.selo_3_icone
-                    assign selo_texto = section.settings.selo_3_texto
-                endcase
-              -%}
-              {%- if selo_texto != blank -%}
-                <div class="pv-selos__item">
-                  {% render 'icon', name: selo_icone %}
-                  <span class="pv-selos__texto">{{ selo_texto | escape }}</span>
-                </div>
-              {%- endif -%}
-            {%- endfor -%}
-          </div>
-        {%- endif -%}
       </div>
 
       {%- comment -%} ---------- COLUNA DIREITA: INFORMACOES ---------- {%- endcomment -%}
@@ -207,6 +194,34 @@
                         {%- endif -%}
                       </p>
                     {%- endif -%}
+                  </div>
+
+                {%- when 'cards_beneficios' -%}
+                  <div class="pv-beneficios-cards" {{ block.shopify_attributes }}>
+                    {%- for i in (1..4) -%}
+                      {%- liquid
+                        case i
+                          when 1
+                            assign c_ico = block.settings.c1_icone
+                            assign c_txt = block.settings.c1_texto
+                          when 2
+                            assign c_ico = block.settings.c2_icone
+                            assign c_txt = block.settings.c2_texto
+                          when 3
+                            assign c_ico = block.settings.c3_icone
+                            assign c_txt = block.settings.c3_texto
+                          when 4
+                            assign c_ico = block.settings.c4_icone
+                            assign c_txt = block.settings.c4_texto
+                        endcase
+                      -%}
+                      {%- if c_txt != blank -%}
+                        <div class="pv-bcard">
+                          <span class="pv-bcard__ico">{% render 'icon', name: c_ico %}</span>
+                          <span class="pv-bcard__txt">{{ c_txt | escape }}</span>
+                        </div>
+                      {%- endif -%}
+                    {%- endfor -%}
                   </div>
 
                 {%- when 'beneficios' -%}
@@ -369,6 +384,9 @@
                           endif
                         -%}
                       </span>
+                      {%- if block.settings.subtexto_botao != blank -%}
+                        <span class="pv-btn__sub">{{ block.settings.subtexto_botao | escape }}</span>
+                      {%- endif -%}
                     </button>
 
                     {%- if block.settings.show_dynamic_checkout -%}
@@ -410,8 +428,9 @@
                 {%- when 'acordeao' -%}
                   <details class="pv-acordeao__item" {{ block.shopify_attributes }}>
                     <summary>
-                      {{ block.settings.titulo | escape }}
-                      {% render 'icon', name: 'chevron' %}
+                      <span class="pv-acordeao__ico">{% render 'icon', name: block.settings.icone %}</span>
+                      <span class="pv-acordeao__txt">{{ block.settings.titulo | escape }}</span>
+                      <span class="pv-acordeao__seta">{% render 'icon', name: 'chevron' %}</span>
                     </summary>
                     <div class="pv-acordeao__corpo rte">{{ block.settings.conteudo }}</div>
                   </details>
@@ -470,10 +489,11 @@
       "info": "Nenhuma das opções corta a imagem. As proporções fixas apenas reservam a caixa e encaixam a arte inteira dentro dela."
     },
     { "type": "checkbox", "id": "mostrar_selo_desconto", "default": true, "label": "Mostrar selo de % de desconto", "info": "Calculado do preço comparativo real do produto. Some sozinho se não houver promoção." },
+    { "type": "text", "id": "texto_selo_desconto", "default": "Por tiempo limitado", "label": "Fita dentro do selo" },
     { "type": "text", "id": "etiqueta_galeria", "label": "Etiqueta sobre a imagem", "info": "Ex.: Envío gratis. Deixe vazio para ocultar." },
 
-    { "type": "header", "content": "Selos de confiança (abaixo da galeria)" },
-    { "type": "checkbox", "id": "mostrar_selos", "default": true, "label": "Mostrar selos" },
+    { "type": "header", "content": "Selos de confiança (faixa sobre a imagem)" },
+    { "type": "checkbox", "id": "mostrar_selos", "default": true, "label": "Mostrar faixa de selos" },
     { "type": "select", "id": "selo_1_icone", "label": "Ícone 1", "default": "truck", "options": [
       { "value": "truck", "label": "Caminhão" }, { "value": "cash", "label": "Dinheiro" }, { "value": "shield", "label": "Escudo" },
       { "value": "check-circle", "label": "Check" }, { "value": "lock", "label": "Cadeado" }, { "value": "clock", "label": "Relógio" },
@@ -508,6 +528,9 @@
       "default": "cards",
       "info": "Cards só se aplicam a produtos com 1 opção. Com 2 ou mais opções o tema usa botões simples automaticamente."
     },
+
+    { "type": "header", "content": "Tipografia" },
+    { "type": "checkbox", "id": "carregar_poppins", "default": true, "label": "Carregar a fonte Poppins nesta página", "info": "Aproxima a tipografia da referência sem alterar as fontes globais da loja. Desligue se preferir usar só as fontes do tema." },
 
     { "type": "header", "content": "Barra fixa no celular" },
     { "type": "checkbox", "id": "mostrar_barra_fixa", "default": true, "label": "Mostrar barra fixa com preço e botão" },
@@ -561,6 +584,50 @@
       ]
     },
     {
+      "type": "cards_beneficios",
+      "name": "Cards de benefício",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Grade 2×2 logo abaixo do preço. Deixe um texto vazio para esconder aquele card." },
+        { "type": "select", "id": "c1_icone", "label": "Ícone 1", "default": "faisca", "options": [
+          { "value": "faisca", "label": "Faísca" }, { "value": "shield", "label": "Escudo" },
+          { "value": "check-circle", "label": "Check" }, { "value": "truck", "label": "Caminhão" },
+          { "value": "cash", "label": "Dinheiro" }, { "value": "box", "label": "Caixa" },
+          { "value": "clock", "label": "Relógio" }, { "value": "lock", "label": "Cadeado" },
+          { "value": "retorno", "label": "Devolução" }, { "value": "suporte", "label": "Suporte" },
+          { "value": "cartao", "label": "Cartão" }, { "value": "star", "label": "Estrela" }
+        ] },
+        { "type": "text", "id": "c1_texto", "default": "Esterilización sin químico", "label": "Texto 1" },
+        { "type": "select", "id": "c2_icone", "label": "Ícone 2", "default": "check-circle", "options": [
+          { "value": "faisca", "label": "Faísca" }, { "value": "shield", "label": "Escudo" },
+          { "value": "check-circle", "label": "Check" }, { "value": "truck", "label": "Caminhão" },
+          { "value": "cash", "label": "Dinheiro" }, { "value": "box", "label": "Caixa" },
+          { "value": "clock", "label": "Relógio" }, { "value": "lock", "label": "Cadeado" },
+          { "value": "retorno", "label": "Devolução" }, { "value": "suporte", "label": "Suporte" },
+          { "value": "cartao", "label": "Cartão" }, { "value": "star", "label": "Estrela" }
+        ] },
+        { "type": "text", "id": "c2_texto", "default": "Limpieza a alta presión", "label": "Texto 2" },
+        { "type": "select", "id": "c3_icone", "label": "Ícone 3", "default": "box", "options": [
+          { "value": "faisca", "label": "Faísca" }, { "value": "shield", "label": "Escudo" },
+          { "value": "check-circle", "label": "Check" }, { "value": "truck", "label": "Caminhão" },
+          { "value": "cash", "label": "Dinheiro" }, { "value": "box", "label": "Caixa" },
+          { "value": "clock", "label": "Relógio" }, { "value": "lock", "label": "Cadeado" },
+          { "value": "retorno", "label": "Devolução" }, { "value": "suporte", "label": "Suporte" },
+          { "value": "cartao", "label": "Cartão" }, { "value": "star", "label": "Estrela" }
+        ] },
+        { "type": "text", "id": "c3_texto", "default": "Cocina, baño, ventanas, carro y más", "label": "Texto 3" },
+        { "type": "select", "id": "c4_icone", "label": "Ícone 4", "default": "shield", "options": [
+          { "value": "faisca", "label": "Faísca" }, { "value": "shield", "label": "Escudo" },
+          { "value": "check-circle", "label": "Check" }, { "value": "truck", "label": "Caminhão" },
+          { "value": "cash", "label": "Dinheiro" }, { "value": "box", "label": "Caixa" },
+          { "value": "clock", "label": "Relógio" }, { "value": "lock", "label": "Cadeado" },
+          { "value": "retorno", "label": "Devolução" }, { "value": "suporte", "label": "Suporte" },
+          { "value": "cartao", "label": "Cartão" }, { "value": "star", "label": "Estrela" }
+        ] },
+        { "type": "text", "id": "c4_texto", "default": "Kit de accesorios incluido", "label": "Texto 4" }
+      ]
+    },
+    {
       "type": "beneficios",
       "name": "Lista de benefícios",
       "limit": 1,
@@ -602,6 +669,7 @@
       "limit": 1,
       "settings": [
         { "type": "text", "id": "texto_botao", "label": "Texto do botão", "info": "Deixe vazio para usar o texto padrão do tema." },
+        { "type": "text", "id": "subtexto_botao", "default": "Llega en 2 a 5 días", "label": "Linha menor dentro do botão" },
         { "type": "checkbox", "id": "show_dynamic_checkout", "default": true, "label": "Mostrar botões de checkout acelerado", "info": "Shop Pay, PayPal e demais formas habilitadas na loja." },
         { "type": "text", "id": "nota", "default": "Compra 100% segura · Garantía de 12 meses", "label": "Nota abaixo do botão" }
       ]
@@ -622,6 +690,14 @@
       "type": "acordeao",
       "name": "Accordion",
       "settings": [
+        { "type": "select", "id": "icone", "label": "Ícone", "default": "box", "options": [
+          { "value": "faisca", "label": "Faísca" }, { "value": "shield", "label": "Escudo" },
+          { "value": "check-circle", "label": "Check" }, { "value": "truck", "label": "Caminhão" },
+          { "value": "cash", "label": "Dinheiro" }, { "value": "box", "label": "Caixa" },
+          { "value": "clock", "label": "Relógio" }, { "value": "lock", "label": "Cadeado" },
+          { "value": "retorno", "label": "Devolução" }, { "value": "suporte", "label": "Suporte" },
+          { "value": "cartao", "label": "Cartão" }, { "value": "star", "label": "Estrela" }
+        ] },
         { "type": "text", "id": "titulo", "default": "Información de envío", "label": "Título" },
         { "type": "richtext", "id": "conteudo", "default": "<p>Escribe aquí el contenido de esta sección.</p>", "label": "Conteúdo" }
       ]
@@ -643,7 +719,7 @@
         { "type": "avaliacao" },
         { "type": "resumo" },
         { "type": "price" },
-        { "type": "beneficios" },
+        { "type": "cards_beneficios" },
         { "type": "variant_picker" },
         { "type": "quantity" },
         { "type": "entrega" },

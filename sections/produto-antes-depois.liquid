@@ -35,7 +35,7 @@
     {%- endif -%}
 
     {%- if section.blocks.size > 0 -%}
-      <div class="pv-antesdepois__grid" style="--pv-cols: {{ section.blocks.size | at_most: 2 }};">
+      <div class="pv-antesdepois__grid {% if section.settings.layout == 'escada' %}pv-antesdepois--escada{% endif %}" style="--pv-cols: {{ section.blocks.size | at_most: 2 }};">
         {%- for block in section.blocks -%}
           <div class="pv-comparador" {{ block.shopify_attributes }}>
             <div class="pv-comparador__par">
@@ -53,7 +53,7 @@
               </figure>
 
               <figure class="pv-comparador__lado">
-                <span class="pv-comparador__rotulo pv-comparador__rotulo--depois">{{ section.settings.rotulo_depois | escape }}</span>
+                <span class="pv-comparador__rotulo">{{ section.settings.rotulo_depois | escape }}</span>
                 {%- if block.settings.imagem_depois != blank -%}
                   {{
                     block.settings.imagem_depois
@@ -64,6 +64,7 @@
                   {{ 'product-3' | placeholder_svg_tag: 'pv-ph' }}
                 {%- endif -%}
               </figure>
+              <span class="pv-comparador__divisor" aria-hidden="true"></span>
             </div>
 
             {%- if block.settings.legenda != blank -%}
@@ -88,6 +89,10 @@
     {
       "type": "select", "id": "alinhamento", "label": "Alinhamento do cabeçalho", "default": "esq",
       "options": [{ "value": "esq", "label": "À esquerda" }, { "value": "centro", "label": "Centralizado" }]
+    },
+    {
+      "type": "select", "id": "layout", "label": "Disposição", "default": "escada",
+      "options": [{ "value": "escada", "label": "Escalonada (como a referência)" }, { "value": "grade", "label": "Lado a lado" }]
     },
     { "type": "text", "id": "rotulo_antes", "default": "Antes", "label": "Rótulo do lado esquerdo" },
     { "type": "text", "id": "rotulo_depois", "default": "Después", "label": "Rótulo do lado direito" },

@@ -3,53 +3,103 @@
     "main": {
       "type": "produto-principal",
       "settings": {
-        "proporcao_galeria": "livre"
+        "proporcao_galeria": "livre",
+        "texto_selo_desconto": "Por tiempo limitado",
+        "carregar_poppins": true
       },
       "blocks": {
-        "etiquetas": { "type": "etiquetas", "settings": { "etiqueta_1": "Liquidación" } },
-        "title": { "type": "title" },
-        "avaliacao": { "type": "avaliacao", "settings": { "mostrar": false } },
+        "etiquetas": {
+          "type": "etiquetas",
+          "settings": {
+            "etiqueta_1": "Liquidación"
+          }
+        },
+        "title": {
+          "type": "title"
+        },
         "resumo": {
           "type": "resumo",
-          "settings": { "texto": "<p>Describe en una o dos frases el resultado principal que tu cliente obtiene con este producto.</p>" }
+          "settings": {
+            "texto": "<p>Describe en una o dos frases el resultado principal que tu cliente obtiene con este producto.</p>"
+          }
         },
-        "price": { "type": "price", "settings": { "mostrar_economia": true, "rotulo_economia": "Ahorras" } },
-        "beneficios": {
-          "type": "beneficios",
-          "settings": { "lista": "<ul><li>Primer beneficio principal</li><li>Segundo beneficio principal</li><li>Tercer beneficio principal</li></ul>" }
+        "price": {
+          "type": "price",
+          "settings": {
+            "mostrar_economia": true,
+            "rotulo_economia": "Ahorras"
+          }
         },
-        "variant_picker": { "type": "variant_picker", "settings": { "fita_destaque": "" } },
-        "quantity": { "type": "quantity" },
-        "entrega": { "type": "entrega" },
-        "buy_buttons": { "type": "buy_buttons", "settings": { "show_dynamic_checkout": true } },
-        "depoimento": { "type": "depoimento", "settings": { "texto": "" } },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {
+            "fita_destaque": ""
+          }
+        },
+        "quantity": {
+          "type": "quantity"
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": true,
+            "subtexto_botao": "Llega en 2 a 5 días"
+          }
+        },
+        "depoimento": {
+          "type": "depoimento",
+          "settings": {
+            "texto": ""
+          }
+        },
         "acordeao_envio": {
           "type": "acordeao",
-          "settings": { "titulo": "Información de envío", "conteudo": "<p>Describe aquí tus plazos, cobertura y costos de envío reales.</p>" }
+          "settings": {
+            "titulo": "Información de envío",
+            "conteudo": "<p>Describe aquí tus plazos, cobertura y costos de envío reales.</p>",
+            "icone": "box"
+          }
         },
         "acordeao_garantia": {
           "type": "acordeao",
-          "settings": { "titulo": "Garantía y devoluciones", "conteudo": "<p>Describe aquí tu política real de garantía y devoluciones.</p>" }
+          "settings": {
+            "titulo": "Garantía y devoluciones",
+            "conteudo": "<p>Describe aquí tu política real de garantía y devoluciones.</p>",
+            "icone": "shield"
+          }
         },
         "acordeao_specs": {
           "type": "acordeao",
-          "settings": { "titulo": "Especificaciones", "conteudo": "<p>Resume aquí las especificaciones técnicas del producto.</p>" }
+          "settings": {
+            "titulo": "Especificaciones",
+            "conteudo": "<p>Resume aquí las especificaciones técnicas del producto.</p>",
+            "icone": "faisca"
+          }
         },
         "acordeao_pago": {
           "type": "acordeao",
-          "settings": { "titulo": "Métodos de pago", "conteudo": "<p>Describe aquí las formas de pago habilitadas en tu tienda.</p>" }
+          "settings": {
+            "titulo": "Métodos de pago",
+            "conteudo": "<p>Describe aquí las formas de pago habilitadas en tu tienda.</p>",
+            "icone": "cartao"
+          }
+        },
+        "cards_beneficios": {
+          "type": "cards_beneficios"
+        },
+        "vendor": {
+          "type": "vendor"
         }
       },
       "block_order": [
         "etiquetas",
+        "vendor",
         "title",
-        "avaliacao",
         "resumo",
         "price",
-        "beneficios",
+        "cards_beneficios",
         "variant_picker",
         "quantity",
-        "entrega",
         "buy_buttons",
         "depoimento",
         "acordeao_envio",
@@ -58,29 +108,50 @@
         "acordeao_pago"
       ]
     },
-
     "prova_social": {
       "type": "produto-prova-social",
       "blocks": {
-        "img_1": { "type": "imagem" },
-        "img_2": { "type": "imagem" },
-        "img_3": { "type": "imagem" }
+        "img_1": {
+          "type": "imagem"
+        },
+        "img_2": {
+          "type": "imagem"
+        },
+        "img_3": {
+          "type": "imagem"
+        }
       },
-      "block_order": ["img_1", "img_2", "img_3"],
+      "block_order": [
+        "img_1",
+        "img_2",
+        "img_3"
+      ],
       "settings": {
         "titulo": "Hogares que ya limpian sin esfuerzo",
         "esquema": "light",
         "espacamento": "m"
       }
     },
-
     "problema": {
       "type": "produto-midia-texto",
       "blocks": {
-        "i1": { "type": "item", "settings": { "texto": "Primer punto de dolor que resuelve" } },
-        "i2": { "type": "item", "settings": { "texto": "Segundo punto de dolor que resuelve" } }
+        "i1": {
+          "type": "item",
+          "settings": {
+            "texto": "Primer punto de dolor que resuelve"
+          }
+        },
+        "i2": {
+          "type": "item",
+          "settings": {
+            "texto": "Segundo punto de dolor que resuelve"
+          }
+        }
       },
-      "block_order": ["i1", "i2"],
+      "block_order": [
+        "i1",
+        "i2"
+      ],
       "settings": {
         "titulo": "La fuerza que tu brazo no tiene",
         "texto": "<p>Explica aquí el esfuerzo que tu cliente hace hoy y por qué no funciona.</p>",
@@ -90,7 +161,6 @@
         "espacamento": "m"
       }
     },
-
     "funcionamento": {
       "type": "produto-midia-texto",
       "settings": {
@@ -102,83 +172,187 @@
         "espacamento": "m"
       }
     },
-
     "antes_depois": {
       "type": "produto-antes-depois",
       "blocks": {
-        "c1": { "type": "comparacao", "settings": { "legenda": "Describe aquí qué superficie es y cuánto tardó." } },
-        "c2": { "type": "comparacao", "settings": { "legenda": "Describe aquí qué superficie es y cuánto tardó." } }
+        "c1": {
+          "type": "comparacao",
+          "settings": {
+            "legenda": "Describe aquí qué superficie es y cuánto tardó."
+          }
+        },
+        "c2": {
+          "type": "comparacao",
+          "settings": {
+            "legenda": "Describe aquí qué superficie es y cuánto tardó."
+          }
+        }
       },
-      "block_order": ["c1", "c2"],
+      "block_order": [
+        "c1",
+        "c2"
+      ],
       "settings": {
         "titulo": "No es magia. Es resultado real",
         "alinhamento": "esq",
         "esquema": "light",
-        "espacamento": "m"
+        "espacamento": "m",
+        "layout": "escada"
       }
     },
-
     "cta_meio": {
       "type": "produto-cta",
       "settings": {
         "formato": "faixa",
-        "titulo": "Quiero limpiar sin esfuerzo",
+        "titulo": "Quiero acabar con la grasa — pedir con descuento",
         "botao_texto": "Ver la oferta"
       }
     },
-
     "acessorios": {
       "type": "produto-grade",
       "blocks": {
-        "a1": { "type": "card", "settings": { "titulo": "Accesorio 1", "texto": "Para qué sirve." } },
-        "a2": { "type": "card", "settings": { "titulo": "Accesorio 2", "texto": "Para qué sirve." } },
-        "a3": { "type": "card", "settings": { "titulo": "Accesorio 3", "texto": "Para qué sirve." } },
-        "a4": { "type": "card", "settings": { "titulo": "Accesorio 4", "texto": "Para qué sirve." } }
+        "a1": {
+          "type": "card",
+          "settings": {
+            "titulo": "Accesorio 1",
+            "texto": "Para qué sirve."
+          }
+        },
+        "a2": {
+          "type": "card",
+          "settings": {
+            "titulo": "Accesorio 2",
+            "texto": "Para qué sirve."
+          }
+        },
+        "a3": {
+          "type": "card",
+          "settings": {
+            "titulo": "Accesorio 3",
+            "texto": "Para qué sirve."
+          }
+        },
+        "a4": {
+          "type": "card",
+          "settings": {
+            "titulo": "Accesorio 4",
+            "texto": "Para qué sirve."
+          }
+        }
       },
-      "block_order": ["a1", "a2", "a3", "a4"],
+      "block_order": [
+        "a1",
+        "a2",
+        "a3",
+        "a4"
+      ],
       "settings": {
         "titulo": "Un accesorio para cada tarea",
         "colunas": 2,
         "layout": "grade",
-        "proporcao": "43",
+        "proporcao": "11",
         "estilo_card": "caixa",
         "alinhamento": "centro",
         "esquema": "dark",
         "espacamento": "l"
       }
     },
-
     "usos": {
       "type": "produto-grade",
       "blocks": {
-        "u1": { "type": "card", "settings": { "titulo": "Cocina", "texto": "" } },
-        "u2": { "type": "card", "settings": { "titulo": "Baño", "texto": "" } },
-        "u3": { "type": "card", "settings": { "titulo": "Sofá", "texto": "" } },
-        "u4": { "type": "card", "settings": { "titulo": "Pisos", "texto": "" } },
-        "u5": { "type": "card", "settings": { "titulo": "Carro", "texto": "" } }
+        "u1": {
+          "type": "card",
+          "settings": {
+            "titulo": "Cocina",
+            "texto": ""
+          }
+        },
+        "u2": {
+          "type": "card",
+          "settings": {
+            "titulo": "Baño",
+            "texto": ""
+          }
+        },
+        "u3": {
+          "type": "card",
+          "settings": {
+            "titulo": "Sofá",
+            "texto": ""
+          }
+        },
+        "u4": {
+          "type": "card",
+          "settings": {
+            "titulo": "Pisos",
+            "texto": ""
+          }
+        },
+        "u5": {
+          "type": "card",
+          "settings": {
+            "titulo": "Carro",
+            "texto": ""
+          }
+        },
+        "u6": {
+          "type": "card",
+          "settings": {
+            "titulo": "Ventanas",
+            "texto": ""
+          }
+        }
       },
-      "block_order": ["u1", "u2", "u3", "u4", "u5"],
+      "block_order": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6"
+      ],
       "settings": {
         "titulo": "Una sola máquina para toda la casa",
         "texto": "<p>Reemplaza varios productos distintos en un solo equipo.</p>",
-        "colunas": 5,
+        "colunas": 6,
         "layout": "faixa",
         "proporcao": "45",
-        "estilo_card": "nu",
+        "estilo_card": "rotulo",
         "alinhamento": "centro",
         "esquema": "light",
         "espacamento": "m"
       }
     },
-
     "seguranca": {
       "type": "produto-lista-recursos",
       "blocks": {
-        "s1": { "type": "recurso", "settings": { "titulo": "Característica de seguridad 1", "texto": "Explica por qué tranquiliza al comprador." } },
-        "s2": { "type": "recurso", "settings": { "titulo": "Característica de seguridad 2", "texto": "Explica por qué tranquiliza al comprador." } },
-        "s3": { "type": "recurso", "settings": { "titulo": "Característica de seguridad 3", "texto": "Explica por qué tranquiliza al comprador." } }
+        "s1": {
+          "type": "recurso",
+          "settings": {
+            "titulo": "Característica de seguridad 1",
+            "texto": "Explica por qué tranquiliza al comprador."
+          }
+        },
+        "s2": {
+          "type": "recurso",
+          "settings": {
+            "titulo": "Característica de seguridad 2",
+            "texto": "Explica por qué tranquiliza al comprador."
+          }
+        },
+        "s3": {
+          "type": "recurso",
+          "settings": {
+            "titulo": "Característica de seguridad 3",
+            "texto": "Explica por qué tranquiliza al comprador."
+          }
+        }
       },
-      "block_order": ["s1", "s2", "s3"],
+      "block_order": [
+        "s1",
+        "s2",
+        "s3"
+      ],
       "settings": {
         "titulo": "Seguro para toda la familia",
         "colunas": "1",
@@ -187,16 +361,44 @@
         "espacamento": "m"
       }
     },
-
     "beneficios": {
       "type": "produto-lista-recursos",
       "blocks": {
-        "b1": { "type": "recurso", "settings": { "titulo": "Beneficio detallado 1", "texto": "Desarrolla el beneficio con una frase concreta." } },
-        "b2": { "type": "recurso", "settings": { "titulo": "Beneficio detallado 2", "texto": "Desarrolla el beneficio con una frase concreta." } },
-        "b3": { "type": "recurso", "settings": { "titulo": "Beneficio detallado 3", "texto": "Desarrolla el beneficio con una frase concreta." } },
-        "b4": { "type": "recurso", "settings": { "titulo": "Beneficio detallado 4", "texto": "Desarrolla el beneficio con una frase concreta." } }
+        "b1": {
+          "type": "recurso",
+          "settings": {
+            "titulo": "Beneficio detallado 1",
+            "texto": "Desarrolla el beneficio con una frase concreta."
+          }
+        },
+        "b2": {
+          "type": "recurso",
+          "settings": {
+            "titulo": "Beneficio detallado 2",
+            "texto": "Desarrolla el beneficio con una frase concreta."
+          }
+        },
+        "b3": {
+          "type": "recurso",
+          "settings": {
+            "titulo": "Beneficio detallado 3",
+            "texto": "Desarrolla el beneficio con una frase concreta."
+          }
+        },
+        "b4": {
+          "type": "recurso",
+          "settings": {
+            "titulo": "Beneficio detallado 4",
+            "texto": "Desarrolla el beneficio con una frase concreta."
+          }
+        }
       },
-      "block_order": ["b1", "b2", "b3", "b4"],
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ],
       "settings": {
         "titulo": "Por qué vale la pena",
         "colunas": "2",
@@ -205,34 +407,104 @@
         "espacamento": "m"
       }
     },
-
     "especificacoes": {
       "type": "produto-especificacoes",
       "blocks": {
-        "e1": { "type": "linha", "settings": { "rotulo": "Característica", "valor": "Valor" } },
-        "e2": { "type": "linha", "settings": { "rotulo": "Característica", "valor": "Valor" } },
-        "e3": { "type": "linha", "settings": { "rotulo": "Característica", "valor": "Valor" } },
-        "e4": { "type": "linha", "settings": { "rotulo": "Característica", "valor": "Valor" } },
-        "e5": { "type": "linha", "settings": { "rotulo": "Característica", "valor": "Valor" } },
-        "e6": { "type": "linha", "settings": { "rotulo": "Característica", "valor": "Valor" } }
+        "e1": {
+          "type": "linha",
+          "settings": {
+            "rotulo": "Característica",
+            "valor": "Valor"
+          }
+        },
+        "e2": {
+          "type": "linha",
+          "settings": {
+            "rotulo": "Característica",
+            "valor": "Valor"
+          }
+        },
+        "e3": {
+          "type": "linha",
+          "settings": {
+            "rotulo": "Característica",
+            "valor": "Valor"
+          }
+        },
+        "e4": {
+          "type": "linha",
+          "settings": {
+            "rotulo": "Característica",
+            "valor": "Valor"
+          }
+        },
+        "e5": {
+          "type": "linha",
+          "settings": {
+            "rotulo": "Característica",
+            "valor": "Valor"
+          }
+        },
+        "e6": {
+          "type": "linha",
+          "settings": {
+            "rotulo": "Característica",
+            "valor": "Valor"
+          }
+        }
       },
-      "block_order": ["e1", "e2", "e3", "e4", "e5", "e6"],
+      "block_order": [
+        "e1",
+        "e2",
+        "e3",
+        "e4",
+        "e5",
+        "e6"
+      ],
       "settings": {
         "titulo": "Especificaciones",
         "esquema": "light",
         "espacamento": "m"
       }
     },
-
     "na_caixa": {
       "type": "produto-grade",
       "blocks": {
-        "n1": { "type": "card", "settings": { "titulo": "Ítem incluido 1", "texto": "" } },
-        "n2": { "type": "card", "settings": { "titulo": "Ítem incluido 2", "texto": "" } },
-        "n3": { "type": "card", "settings": { "titulo": "Ítem incluido 3", "texto": "" } },
-        "n4": { "type": "card", "settings": { "titulo": "Ítem incluido 4", "texto": "" } }
+        "n1": {
+          "type": "card",
+          "settings": {
+            "titulo": "Ítem incluido 1",
+            "texto": ""
+          }
+        },
+        "n2": {
+          "type": "card",
+          "settings": {
+            "titulo": "Ítem incluido 2",
+            "texto": ""
+          }
+        },
+        "n3": {
+          "type": "card",
+          "settings": {
+            "titulo": "Ítem incluido 3",
+            "texto": ""
+          }
+        },
+        "n4": {
+          "type": "card",
+          "settings": {
+            "titulo": "Ítem incluido 4",
+            "texto": ""
+          }
+        }
       },
-      "block_order": ["n1", "n2", "n3", "n4"],
+      "block_order": [
+        "n1",
+        "n2",
+        "n3",
+        "n4"
+      ],
       "settings": {
         "titulo": "Qué viene en la caja",
         "colunas": 4,
@@ -244,18 +516,36 @@
         "espacamento": "m"
       }
     },
-
     "faq": {
       "type": "produto-faq",
       "blocks": {
-        "q1": { "type": "pergunta" },
-        "q2": { "type": "pergunta" },
-        "q3": { "type": "pergunta" },
-        "q4": { "type": "pergunta" },
-        "q5": { "type": "pergunta" },
-        "q6": { "type": "pergunta" }
+        "q1": {
+          "type": "pergunta"
+        },
+        "q2": {
+          "type": "pergunta"
+        },
+        "q3": {
+          "type": "pergunta"
+        },
+        "q4": {
+          "type": "pergunta"
+        },
+        "q5": {
+          "type": "pergunta"
+        },
+        "q6": {
+          "type": "pergunta"
+        }
       },
-      "block_order": ["q1", "q2", "q3", "q4", "q5", "q6"],
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6"
+      ],
       "settings": {
         "titulo": "Preguntas frecuentes",
         "json_ld": false,
@@ -263,15 +553,36 @@
         "espacamento": "l"
       }
     },
-
     "garantia": {
       "type": "produto-garantia",
       "blocks": {
-        "g1": { "type": "selo", "settings": { "icone": "shield", "texto": "Garantía" } },
-        "g2": { "type": "selo", "settings": { "icone": "retorno", "texto": "Devoluciones" } },
-        "g3": { "type": "selo", "settings": { "icone": "suporte", "texto": "Soporte" } }
+        "g1": {
+          "type": "selo",
+          "settings": {
+            "icone": "shield",
+            "texto": "Garantía"
+          }
+        },
+        "g2": {
+          "type": "selo",
+          "settings": {
+            "icone": "retorno",
+            "texto": "Devoluciones"
+          }
+        },
+        "g3": {
+          "type": "selo",
+          "settings": {
+            "icone": "suporte",
+            "texto": "Soporte"
+          }
+        }
       },
-      "block_order": ["g1", "g2", "g3"],
+      "block_order": [
+        "g1",
+        "g2",
+        "g3"
+      ],
       "settings": {
         "titulo": "Pruébalo sin riesgo",
         "texto": "<p>Describe aquí tu política real de garantía y devolución.</p>",
@@ -279,26 +590,52 @@
         "espacamento": "m"
       }
     },
-
     "avaliacoes": {
       "type": "produto-avaliacoes",
       "blocks": {
-        "r1": { "type": "avaliacao", "settings": { "texto": "" } },
-        "r2": { "type": "avaliacao", "settings": { "texto": "" } },
-        "r3": { "type": "avaliacao", "settings": { "texto": "" } },
-        "r4": { "type": "avaliacao", "settings": { "texto": "" } }
+        "r1": {
+          "type": "avaliacao",
+          "settings": {
+            "texto": ""
+          }
+        },
+        "r2": {
+          "type": "avaliacao",
+          "settings": {
+            "texto": ""
+          }
+        },
+        "r3": {
+          "type": "avaliacao",
+          "settings": {
+            "texto": ""
+          }
+        },
+        "r4": {
+          "type": "avaliacao",
+          "settings": {
+            "texto": ""
+          }
+        }
       },
-      "block_order": ["r1", "r2", "r3", "r4"],
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ],
       "settings": {
         "modo": "manual",
-        "titulo": "Opiniones de clientes",
+        "titulo": "Reseñas de clientes",
         "colunas": 4,
         "nota_media": "",
         "esquema": "light",
-        "espacamento": "m"
+        "espacamento": "m",
+        "alinhamento": "esq",
+        "titulo_fotos": "Fotos de clientes",
+        "botao_texto": "Escribir una reseña"
       }
     },
-
     "cta_final": {
       "type": "produto-cta",
       "settings": {
@@ -310,7 +647,6 @@
         "espacamento": "l"
       }
     },
-
     "related": {
       "type": "related-products"
     }
