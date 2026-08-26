@@ -1,67 +1,125 @@
 {%- comment -%}
   ============================================================
-  BARRA DE ANUNCIO — faixa fina no topo de todas as paginas
+  BARRA DE ANUNCIO — ticker horizontal continuo
   ============================================================
 
   O QUE FAZ:
-  Faixa de aviso acima do header (promocao, frete, prazo). Aceita
-  ate 3 mensagens em blocks, exibidas lado a lado no desktop e
-  uma abaixo da outra... nao: no mobile so a primeira aparece,
-  para nao ocupar a tela toda.
+  Faixa fina no topo de todas as paginas com uma mensagem que se
+  repete e desliza continuamente da direita para a esquerda.
 
   ONDE E USADA:
   sections/header-group.json, acima da section 'nav'.
 
+  COMO O LOOP EMENDA (a parte que importa):
+  O trilho e um flex com N copias identicas separadas por um
+  column-gap g, e largura max-content. Cada ciclo desloca o trilho
+  em translateX(calc(-50% - g/2)).
+  Por que essa conta: com N itens de largura w, o trilho mede
+  W = N*w + (N-1)*g, entao W/2 fica meio gap curto de um numero
+  inteiro de itens. Somar g/2 completa exatamente N/2 itens, e a
+  segunda metade cai no pixel onde a primeira comecou — sem salto.
+  Isso exige N PAR: o setting 'repeticoes' so oferece pares.
+
+  ACESSIBILIDADE E MOVIMENTO:
+  So a primeira copia e lida por leitores de tela; as demais sao
+  aria-hidden. Com 'Animar' desligado, a faixa vira uma linha
+  estatica centralizada (uma copia so). prefers-reduced-motion
+  pausa a animacao sozinho.
+
   OBSERVACOES:
-  - Se nao houver nenhum block, a section nao renderiza nada.
-  - Cores vem dos settings da section, nao dos settings globais,
-    para nao interferir no resto do tema.
-  - Sem animacao de marquee nesta fase (fica para a etapa 2).
+  - Todo o CSS vive aqui, escopado pelo id da section, entao nao
+    vaza para nenhum outro componente nem para outras paginas.
+  - Tamanhos em px, nao em rem: este tema nao usa a raiz de 62.5%,
+    entao rem daria um resultado bem diferente do pretendido.
 {%- endcomment -%}
 
-{%- if section.blocks.size > 0 -%}
-  <div class="barra-anuncio" style="--ba-bg: {{ section.settings.cor_fundo }}; --ba-texto: {{ section.settings.cor_texto }};">
-    <div class="barra-anuncio__inner">
-      {%- for block in section.blocks -%}
-        <span class="barra-anuncio__item {% if forloop.index > 1 %}barra-anuncio__item--extra{% endif %}" {{ block.shopify_attributes }}>
-          {%- if block.settings.link != blank -%}
-            <a href="{{ block.settings.link }}">{{ block.settings.texto | escape }}</a>
-          {%- else -%}
-            {{ block.settings.texto | escape }}
-          {%- endif -%}
-        </span>
+{%- liquid
+  assign texto = section.settings.texto
+  assign id = 'CnTicker-' | append: section.id
+  assign repeticoes = section.settings.repeticoes
+  unless section.settings.animar
+    assign repeticoes = 1
+  endunless
+-%}
+
+{%- if texto != blank -%}
+  <div
+    class="cn-ticker{% unless section.settings.animar %} cn-ticker--estatico{% endunless %}"
+    id="{{ id }}"
+    style="
+      --cn-bg: {{ section.settings.cor_fundo }};
+      --cn-fg: {{ section.settings.cor_texto }};
+      --cn-size-m: {{ section.settings.tamanho_mobile }}px;
+      --cn-size-d: {{ section.settings.tamanho_desktop }}px;
+      --cn-gap-m: {{ section.settings.espaco_mobile }}px;
+      --cn-gap-d: {{ section.settings.espaco_desktop }}px;
+      --cn-pad-m: {{ section.settings.padding_mobile }}px;
+      --cn-pad-d: {{ section.settings.padding_desktop }}px;
+      --cn-dur: {{ section.settings.velocidade }}s;
+    "
+  >
+    <div class="cn-ticker__trilho">
+      {%- for i in (1..repeticoes) -%}
+        <p class="cn-ticker__item"{% unless forloop.first %} aria-hidden="true"{% endunless %}>{{ texto | escape }}</p>
       {%- endfor -%}
     </div>
   </div>
 
   <style>
-    .barra-anuncio {
-      background-color: var(--ba-bg, #111111);
-      color: var(--ba-texto, #ffffff);
+    #{{ id }} {
+      overflow: hidden;
+      padding: var(--cn-pad-m) 0;
+      background-color: var(--cn-bg);
+      color: var(--cn-fg);
     }
-    .barra-anuncio__inner {
+    #{{ id }} .cn-ticker__trilho {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 32px;
+      width: max-content;
+      column-gap: var(--cn-gap-m);
+      animation: cnTickerMobile var(--cn-dur) linear infinite normal forwards;
+      will-change: transform;
+    }
+    #{{ id }} .cn-ticker__item {
+      margin: 0;
+      white-space: nowrap;
+      font-family: var(--font-heading-family, sans-serif);
+      font-size: var(--cn-size-m);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--cn-fg);
+    }
+
+    #{{ id }}.cn-ticker--estatico .cn-ticker__trilho {
       width: 100%;
-      max-width: var(--page-width, 1200px);
-      margin: 0 auto;
-      padding: 9px 20px;
+      justify-content: center;
+      animation: none;
+      padding: 0 16px;
       box-sizing: border-box;
     }
-    .barra-anuncio__item {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+    #{{ id }}.cn-ticker--estatico .cn-ticker__item {
+      white-space: normal;
       text-align: center;
-      line-height: 1.35;
     }
-    .barra-anuncio__item a { color: inherit; text-decoration: underline; }
-    @media screen and (max-width: 749px) {
-      .barra-anuncio__inner { padding: 8px 16px; gap: 0; }
-      .barra-anuncio__item--extra { display: none; }
+
+    @media screen and (min-width: 750px) {
+      #{{ id }} { padding: var(--cn-pad-d) 0; }
+      #{{ id }} .cn-ticker__trilho {
+        column-gap: var(--cn-gap-d);
+        animation-name: cnTickerDesktop;
+      }
+      #{{ id }} .cn-ticker__item { font-size: var(--cn-size-d); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #{{ id }} .cn-ticker__trilho { animation-play-state: paused; }
+    }
+
+    @keyframes cnTickerMobile {
+      to { transform: translateX(calc(-50% - (var(--cn-gap-m) / 2))); }
+    }
+    @keyframes cnTickerDesktop {
+      to { transform: translateX(calc(-50% - (var(--cn-gap-d) / 2))); }
     }
   </style>
 {%- endif -%}
@@ -71,22 +129,40 @@
   "name": "Barra de anúncio",
   "class": "section-barra-anuncio",
   "settings": [
-    { "type": "color", "id": "cor_fundo", "default": "#e01b1b", "label": "Cor de fundo" },
-    { "type": "color", "id": "cor_texto", "default": "#ffffff", "label": "Cor do texto" }
-  ],
-  "blocks": [
     {
-      "type": "mensagem",
-      "name": "Mensagem",
-      "limit": 3,
-      "settings": [
-        { "type": "text", "id": "texto", "default": "🔥 Semana del Cliente — LIQUIDACIÓN FINAL 🔥", "label": "Texto" },
-        { "type": "url", "id": "link", "label": "Link (opcional)" }
-      ]
+      "type": "text",
+      "id": "texto",
+      "default": "🔥Semana del Cliente - LIQUIDACIÓN FINAL🔥",
+      "label": "Texto da faixa",
+      "info": "Deixe vazio para ocultar a faixa inteira."
+    },
+    { "type": "header", "content": "Cores" },
+    { "type": "color", "id": "cor_fundo", "default": "#e10600", "label": "Cor de fundo" },
+    { "type": "color", "id": "cor_texto", "default": "#ffffff", "label": "Cor do texto" },
+
+    { "type": "header", "content": "Tipografia" },
+    { "type": "range", "id": "tamanho_desktop", "min": 12, "max": 40, "step": 1, "unit": "px", "default": 20, "label": "Tamanho do texto — desktop" },
+    { "type": "range", "id": "tamanho_mobile", "min": 10, "max": 32, "step": 1, "unit": "px", "default": 17, "label": "Tamanho do texto — celular" },
+
+    { "type": "header", "content": "Espaçamento" },
+    { "type": "range", "id": "espaco_desktop", "min": 20, "max": 200, "step": 5, "unit": "px", "default": 100, "label": "Espaço entre repetições — desktop" },
+    { "type": "range", "id": "espaco_mobile", "min": 10, "max": 160, "step": 5, "unit": "px", "default": 60, "label": "Espaço entre repetições — celular" },
+    { "type": "range", "id": "padding_desktop", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 16, "label": "Padding vertical — desktop" },
+    { "type": "range", "id": "padding_mobile", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 12, "label": "Padding vertical — celular" },
+
+    { "type": "header", "content": "Movimento" },
+    { "type": "checkbox", "id": "animar", "default": true, "label": "Animar", "info": "Desligado, a faixa vira uma linha estática centralizada." },
+    {
+      "type": "range", "id": "velocidade", "min": 20, "max": 200, "step": 5, "unit": "s", "default": 100,
+      "label": "Duração de um ciclo",
+      "info": "Quanto maior, mais lento. 100 s reproduz o ritmo da referência."
+    },
+    {
+      "type": "range", "id": "repeticoes", "min": 4, "max": 24, "step": 2, "default": 16,
+      "label": "Repetições do texto",
+      "info": "Só números pares: é o que faz o loop emendar sem salto. Aumente se o texto for curto e sobrar espaço em telas largas."
     }
   ],
-  "presets": [
-    { "name": "Barra de anúncio", "blocks": [{ "type": "mensagem" }] }
-  ]
+  "presets": [{ "name": "Barra de anúncio" }]
 }
 {% endschema %}
